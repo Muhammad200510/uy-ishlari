@@ -1,6 +1,6 @@
 # G'IROT GX05 Apex-X
 
-![old](renders/01_old_34.jpg)
+![old](foto/p01_ombor_old.jpg)
 
 GTA V uchun flagman giperkar.
 
@@ -24,6 +24,7 @@ GTA V uchun flagman giperkar.
 - 0–100 = 0.88 s reaktiv itarish bilan hisoblangan; o'yin ichida o'lchanmagan
 
 ## Fayllar
+- `foto/` – haqiqiy joylar yorug'ligidagi 15 ta kadr
 - `renders/` – 28 ta rakurs va `15_ostki_sxema.jpg` (yozuvli ostki sxema)
 - `solishtirish/` – oldin/keyin rasmlari va logotipning asl SVG bilan solishtirilishi
 - `HOLAT.md` – ish holati, uchburchaklar soni, qolgan kamchiliklar

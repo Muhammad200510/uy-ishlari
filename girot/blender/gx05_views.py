@@ -61,6 +61,8 @@ def main(out, sel="all", samples=32, w=1600, logo=False):
         t = time.time(); k = "kun" if "kun" in s else "tun" if "tun" in s else "zebra" if "aks" in s else "studio"
         world(k); z = k == "zebra"
         if z: zebra(1)
+        for q in bpy.data.objects:                          # 13-kadr belgisi o'chirilgan chiroqlarni qayta yoqib yubormasin
+            if q.type == "LIGHT" and "roofhid" in q: del q["roofhid"]
         studio.shoot(cam, E, s, os.path.join(out, s + ".png"))
         if z: zebra(0)
         print("SHOT", s, round(time.time() - t, 1), flush=True)
