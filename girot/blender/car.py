@@ -5,7 +5,7 @@ from scipy.interpolate import LinearNDInterpolator, NearestNDInterpolator
 import shape
 from surf import *
 from prim import *
-import prim
+import prim, hq, brand
 
 GAP = .0028
 CY = (.02, .75, 1.)
@@ -66,6 +66,7 @@ def materials(key):
     M["tank"] = mat("copv", (.018, .020, .024), .1, .28, 1)
     M["orange"] = mat("hv_cable", (.85, .20, .01), 0, .45)
     M["batt"] = mat("battery", (.10, .11, .12), .7, .4)
+    if key == "gx05_apex": hq.materials(M)
     return M
 
 
@@ -79,6 +80,7 @@ def build(key, level=4):
     tp = lambda L: [(a, Y(b)) for a, b in L]                 # ustki kontur (x,y)
     rf, rr = C["rR"]
     B, K = shape.body(P, level), shape.canopy(P, level)
+    brand.PLACED.clear(); g_ = GAP + (.0015 if big else 0)       # GX05: qirra yumaloqlash uchun zaxira
     ob = lambda s, n, m, sharp=False: to_object(s, n, M[m], sharp=sharp) if s.f else None
 
     # --- balandlik maydonlari: gumbaz va kuzov kesishuvi ---
@@ -114,7 +116,7 @@ def build(key, level=4):
 
     def cut(S, f, d=.018, other=True):
         """Panel yorig'i: (ichki panel, qolgan qism) + ikkala qirra."""
-        a, _ = S.split(lambda v: f(v) + GAP); _, b = S.split(lambda v: f(v) - GAP)
+        a, _ = S.split(lambda v: f(v) + g_); _, b = S.split(lambda v: f(v) - g_)
         return a, b
 
     def opening(S, f, depth, back, rim="black", kind="chassis"):
@@ -125,6 +127,8 @@ def build(key, level=4):
         return a, b
 
     def closed(S, name, m, d=.016):                         # panel + qaytma qirra
+        if big and S.f:
+            sk, wl = hq.fillet(S, d); ob(sk, name, m); ob(wl, name + "_edge", m); return
         ob(S, name, m); ob(S.rim(d), name + "_edge", m, True)
 
     # ================= KUZOV =================
@@ -135,8 +139,13 @@ def build(key, level=4):
     if C["thrust"]:
         for hx, hy, hr in holes: _, floor = floor.split(lambda v: np.hypot(v[:, 0] - hx, v[:, 1] - hy) - hr)
     with part("chassis", panel="floor"): closed(floor, "floor_panel", "carbon", .012)
+    if big:
+        for hx in (.335, .52): _, sill = sill.split(lambda v: np.where(v[:, 1] < R + .40, np.hypot(np.abs(v[:, 0]) - hx, v[:, 2] - .455 - dz) - .086, 1.))
     with part("chassis"): closed(sill, "side_sill", "carbon", .03)
 
+    if big:                                                 # soplo va egzoz uchun haqiqiy teshik (kuzov ichidan ko'rinmasin)
+        for hx, hz, hr in [(.335, .455 + dz, .086), (.52, .455 + dz, .086), (.045, .425 + dz, .0425), (.135, .425 + dz, .0425)]:
+            _, B = B.split(lambda v: np.where(v[:, 1] < R + .40, np.hypot(np.abs(v[:, 0]) - hx, v[:, 2] - hz) - hr, 1.))
     # orqa fasad: chuqur qora panel
     rz = [(-.1, .47 + dz), (.80, .47 + dz), (.865, .60 + dz), (.82, .735 + dz), (.60, .765 + dz), (-.1, .775 + dz)]
     _, B = opening(B, front(rz, .012, -R - .5, -1), .055, "black", "carbon", "bumper_r")
@@ -170,12 +179,17 @@ def build(key, level=4):
             _, B = opening(B, top([(.70, yy), (.86, yy - .035), (.86, yy - .075), (.70, yy - .04)], .006, .6), .05, "dark", "carbon")
     # faralar
     hl = tp([(.46, 2.045), (.62, 2.03), (.80, 1.86), (.885, 1.62), (.875, 1.545), (.80, 1.70), (.64, 1.915), (.47, 1.985)])
-    a, B = opening(B, top(hl, .008, .32), .055, "black", "black", "headlight_l")
+    a, B = opening(B, top(hl, .008, .32), .075 if big else .055, "black", "black", "headlight_l")
     with part("headlight_l"):
         ob(a.offset(.004), "headlight_glass", "glassl")
         drl, _ = a.offset(.030).split(top(tp([(.45, 2.045), (.62, 2.03), (.80, 1.86), (.885, 1.62), (.875, 1.60), (.785, 1.845), (.61, 2.012), (.45, 2.027)]), .0, .3))
         ob(drl, "headlight_drl", "cyan" if key != "gx1_street" else "white")
+        if big:
+            ind, _ = a.offset(.034).split(top(tp([(.74, 1.790), (.80, 1.708), (.835, 1.650), (.83, 1.632), (.79, 1.690), (.735, 1.772)]), .0, .3))
+            o = ob(ind, "indicator_front", "amber")
+            if o: o["lid"] = "ind_f"
         for s in (1, -1):
+            if big: hq.headlight(M, zb2, Y, s); continue
             for x, y in ((.585, 1.965), (.665, 1.89), (.735, 1.80)):
                 y = Y(y); z = float(zb2(x, y)); d = Vector((s * .10, 1, -.05))
                 p = Vector((s * x, y - .012, z - .040))
@@ -225,10 +239,12 @@ def build(key, level=4):
         closed(K, "pillar_shell", "black", .02)
         if big:
             a, roof = opening(roof, top([(-.1, Y(.16)), (.15, Y(.13)), (.12, Y(-.12)), (-.1, Y(-.16))], .015, .6), .05, "dark", "carbon", "roof_scoop")
-        closed(roof, "roof_panel", "carbon", .02); ob(roof.offset(.03).flipped(), "roof_liner", "leather")
+        closed(roof, "roof_panel", "carbon", .02); ob(roof.offset(.03).flipped(), "roof_liner", "alcantara" if big else "leather")
+        if big: ob(K.offset(.024).flipped(), "pillar_liner", "alcantara")
     with part("windscreen"):
         fw = lambda v: np.maximum(sx(v) + .055, yW + .035 - v[:, 1])
         g, fr1 = ws.split(fw); ob(g.offset(.002), "windscreen_glass", "glass"); ob(fr1, "windscreen_frit", "black")
+        if big: hq.seal(ws, "windscreen_seal", M["seal"], .007); ob(fr1.offset(.004).flipped(), "windscreen_frit_in", "trim")
     # yon oyna eshik ichida
     zbelt = lambda y: zb2(np.interp(y, [0, 1], [.80, .80]) * np.ones_like(y), y)
     fgl = lambda v: np.maximum.reduce([-(sx(v) - .035), v[:, 1] - Y(.70), Y(-.45) - v[:, 1], K_low(v)])
@@ -240,17 +256,20 @@ def build(key, level=4):
     for s, dn, wn in ((-1, "door_dside_f", "window_lf"), (1, "door_pside_f", "window_rf")):
         half = lambda S: S.split(lambda v: -s * v[:, 0])[0]
         with part(dn):
-            D, W = half(door), half(dfr)
+            D, W = half(door), half(dfr); D0 = D
+            if big: D, wall_ = hq.fillet(D, .045)
             # eshik terisi: yuqori rang + pastki karbon qanot
             up, lo = D.split(lambda v: (.40 + dz - .06 * v[:, 1]) - v[:, 2])
-            ob(up, "door_skin", "paint"); ob(lo, "door_lower", "carbon"); ob(D.rim(.045), "door_edge", "trim", True)
-            ob(D.offset(.045).flipped(), "door_card", "leather"); closed(W, "door_frame", "black", .02)
-            ob(W.offset(.022).flipped(), "door_frame_in", "leather")
+            ob(up, "door_skin", "paint"); ob(lo, "door_lower", "carbon"); ob(wall_, "door_edge", "trim") if big else ob(D.rim(.045), "door_edge", "trim", True)
+            ob(D0.offset(.045).flipped(), "door_card", "hide" if big else "leather"); closed(W, "door_frame", "black", .02)
+            ob(W.offset(.022).flipped(), "door_frame_in", "alcantara" if big else "leather")
+            if big: hq.door(M, Y, dz, s)
             x0 = s * .80
-            box("door_armrest", (s * .775, Y(.10), .55 + dz), (.075, .62, .045), M["leather2"], .02)
-            box("door_carbon_insert", (s * .805, Y(.12), .43 + dz), (.02, .80, .12), M["carbon"], .012)
-            tube("door_light", [(s * .782, Y(-.35), .60 + dz), (s * .775, Y(.1), .615 + dz), (s * .785, Y(.62), .60 + dz)], .0035, M["cyan"], 8)
-            lathe("door_speaker", (s * .800, Y(.58), .40 + dz), (-s, 0, 0), [(.075, 0), (.075, .012), (.062, .016), (0, .010)], M["alu"], 36)
+            if not big:
+                box("door_armrest", (s * .775, Y(.10), .55 + dz), (.075, .62, .045), M["leather2"], .02)
+                box("door_carbon_insert", (s * .805, Y(.12), .43 + dz), (.02, .80, .12), M["carbon"], .012)
+                tube("door_light", [(s * .782, Y(-.35), .60 + dz), (s * .775, Y(.1), .615 + dz), (s * .785, Y(.62), .60 + dz)], .0035, M["cyan"], 8)
+                lathe("door_speaker", (s * .800, Y(.58), .40 + dz), (-s, 0, 0), [(.075, 0), (.075, .012), (.062, .016), (0, .010)], M["alu"], 36)
             h, n = on((s * 2, Y(-.36), .60 + dz), (-s, 0, 0))
             if h: box("door_handle", h + Vector((s * .001, 0, 0)), (.010, .15, .020), M["black"], .004)
             # ko'zgu + 360 kamera
@@ -262,7 +281,11 @@ def build(key, level=4):
             mg = lathe("mirror_glass", m0 + Vector((0, -.045, 0)), (0, -1, 0), [(.042, 0), (.041, .002), (0, .002)], M["chrome"], 32)
             for v in mg.data.vertices: v.co.x = m0.x + (v.co.x - m0.x) * 1.75
             camera(M, m0 + Vector((s * .03, .03, -.047)), (s * .3, 0, -1), .011)
-        with part(wn): ob(half(gl).offset(.003), "side_glass", "glass")
+            if big:                                         # ko'zgudagi burilish chirog'i
+                o = tube("mirror_indicator", [m0 + Vector((s * q, .10 - .028 - .05 * abs(q - .02) , -.001)) for q in (.052, .070, .080)], .0032, M["amber"], 8); o["lid"] = "ind_f"
+        with part(wn):
+            ob(half(gl).offset(.003), "side_glass", "glass")
+            if big: hq.seal(half(gl), "side_glass_seal", M["seal"])
         with part("chassis"):                               # eshik o'rni qirrasi
             ob(half(door).rim(.075, keep=lambda p: p[2] < .60 + dz), "door_aperture", "trim", True)
 
@@ -271,6 +294,7 @@ def build(key, level=4):
         fg = lambda v: np.maximum.reduce([sx(v) + .03, v[:, 1] - (yB - .06), Y(-1.60) - v[:, 1]])
         g, rf2 = rear.split(fg)
         ob(g.offset(.004), "engine_glass", "glassd")
+        if big: hq.seal(g, "engine_glass_seal", M["seal"])
         up, sd = rf2.split(lambda v: sx(v) - .015)
         closed(up, "clam_frame", "carbon"); closed(sd, "clam_side", "paint" if not big else "carbon")
         for y in np.linspace(Y(-.95), Y(-1.50), 6):         # lamellar
@@ -291,7 +315,7 @@ def build(key, level=4):
         W = .90 if not big else .96
         for lvl, (e, z, w) in enumerate([(.055, .098 + dz * .4, W)] + ([(.015, .150 + dz * .4, W - .02)] if big or C["thrust"] else [])):
             xs = np.linspace(-w, w, 41)
-            pts = [(x, nose(x, e), z + .05 * max(0, abs(x) - .72) ** 1.2) for x in xs] + [(x, nose(x, -.22 - .10 * lvl * 0), z) for x in xs[::-4]]
+            pts = [(x, nose(x, e), z + .05 * max(0, abs(x) - .72) ** 1.2) for x in xs] + [(x, max(nose(x, -.22), wf + rf + .048) if big and abs(x) > .60 else nose(x, -.22), z) for x in xs[::-4]]
             plate("splitter", pts, (0, 0, .011), M["carbon"], .003)
             if key != "gx1_street" and lvl == 0:
                 tube("splitter_light", [(x, nose(x, e + .001), z + .0055 + .05 * max(0, abs(x) - .72) ** 1.2) for x in xs[4:-4]], .0028, M["cyan"], 6, 1)
@@ -315,8 +339,10 @@ def build(key, level=4):
     with part("taillight_l"):
         for z, hh, m in ((zc + .095, .0065, "red"), (zc + .073, .003, "red")):
             xs = np.linspace(-.80, .80, 41)
-            tube("taillight_bar", [(x, yr(x) + .040, z - .05 * max(0, abs(x) - .55)) for x in xs], hh, M[m], 8, 1)
+            tube("taillight_bar", [(x, yr(x) + (.030 if big else .040), z - .05 * max(0, abs(x) - .55)) for x in xs], hh, M[m], 8, 1)
+        if big: hq.taillight(M, R, zc, yr)
         for s in (1, -1):
+            if big: break
             for k in range(3):
                 x = s * (.60 + k * .072); tube("taillight_claw", [(x, yr(x) + .04, zc + .07 - k * .006), (x + s * .028, yr(x) + .038, zc + .01), (x + s * .012, yr(x) + .042, zc - .05)], .0055, M["red"], 8)
     with part("bumper_r"):
@@ -391,14 +417,22 @@ def build(key, level=4):
     with part("bonnet"):
         y = Y(1.795); z = float(zb2(0, y)); n = Vector((0, float(zb2(0, y - .04) - zb2(0, y + .04)), .08)).normalized()
         Mx = Matrix.Translation((0, y, z - .003)) @ rot_basis((-1, 0, 0), n)
-        badge("logo_front", Mx, .078, M["badge"], M["cyan"], M["black"])
+        if big: Y0 = float(R); mark = lambda nm, p, x, n_, h_, m, cf=None: brand.logo(nm, Matrix.Translation(p) @ rot_basis(x, n_), h_, M[m], .0030 if cf else .0016, .0005 if h_ > .06 else .0003, 16, cf)
+        if big: mark("logo_front", (0, y, z), (-1, 0, 0), n, .156, "nickel", lambda o, d: bv.ray_cast(o, d)[0])
+        else: badge("logo_front", Mx, .078, M["badge"], M["cyan"], M["black"])
     with part("bumper_r"):
         text("plate_text", C["title"].split()[0] + " G'IROT", .068, Matrix.Translation((0, R + .028, zc - .027)) @ rot_basis((1, 0, 0), (0, -1, 0)), M["trim"], .001)
         text("rear_text_r", C["title"].split()[0], .052, Matrix.Translation((.44, yr(.44) + .036, zc + .032)) @ rot_basis((1, 0, 0), (0, -1, 0)), M["letter"], .003, spacing=1.2)
         text("rear_text_l", "G'IROT", .052, Matrix.Translation((-.44, yr(.44) + .036, zc + .032)) @ rot_basis((1, 0, 0), (0, -1, 0)), M["letter"], .003, spacing=1.2)
     with part("boot" if C["wing"] != "duck" else "boot"):
         y = Y(-1.86); h = float(zb2(0, y)); n = Vector((0, -.10, 1)).normalized()
-        badge("logo_rear", Matrix.Translation((0, y, h + .002)) @ rot_basis((1, 0, 0), n), .062, M["badge"], M["cyan"], M["black"])
+        if not big: badge("logo_rear", Matrix.Translation((0, y, h + .002)) @ rot_basis((1, 0, 0), n), .062, M["badge"], M["cyan"], M["black"])
+    if big:                                                 # eski joyi akula qanoti ostida ko'milgan edi: shu o'qda, ochiq orqa tokchaga
+        with part("chassis"):
+            y = R + .088; h, n = on((0, y, 2), (0, 0, -1)); mark("logo_rear", h, (1, 0, 0), n if n.z > 0 else -n, .098, "nickel", lambda o, d: bv.ray_cast(o, d)[0])
+            gx, gy = np.linspace(-.60, .60, 25), np.linspace(.90, 1.27, 9)      # oyna osti (kovl) paneli: old bo'lma ko'rinmasin
+            V = [(x, yy, min(float(zb2(x, yy)) - .018, .665 + dz + .02)) for yy in gy for x in gx]
+            ob(Surf(V, np.tile([0, 0, 1.], (len(V), 1)), [[j * 25 + i, j * 25 + i + 1, (j + 1) * 25 + i + 1, (j + 1) * 25 + i] for j in range(8) for i in range(24)]), "cowl_panel", "plast", True)
     for s in (1, -1):
         dn = "door_pside_f" if s > 0 else "door_dside_f"
         for nm, st, sz, y, z, m, pn in (("side_title", C["title"], .078, .12, .345 + dz, "chrome", dn), ("side_girot", "G'IROT", .052, 1.40 - .62 + .0, 0, "chrome", None)):
@@ -409,7 +443,8 @@ def build(key, level=4):
             h2, n2 = on((s * 2, wf - .47, .735 + dz * 1.4), (-s, 0, 0))
             if h2:
                 n2 = n2 if n2.x * s > 0 else -n2
-                badge("logo_side", Matrix.Translation(h2 + n2 * .001) @ rot_basis((0, s, 0), n2), .042, M["badge"], M["cyan"], M["black"])
+                if big: mark("logo_side", h2, (0, s, 0), n2, .084, "nickel", lambda o, d: bv.ray_cast(o, d)[0])
+                else: badge("logo_side", Matrix.Translation(h2 + n2 * .001) @ rot_basis((0, s, 0), n2), .042, M["badge"], M["cyan"], M["black"])
             h, n = on((s * 2, wr - .02, .86 + dz), (-s, 0, 0))
     # yonilg'i / zaryad qopqog'i (o'ng orqa qanot)
     with part("chassis"):
@@ -432,7 +467,11 @@ def build(key, level=4):
             camera(M, (x, y, .118 + dz * .6), (0, 0, -1), .012)
 
     wheels(M, P, C, rf, rr)
-    interior(M, P, C, Y, dz, big)
+    if big: interior_hq(M, Y, dz, lambda x, y: float(zk(x, y)))
+    else: interior(M, P, C, Y, dz, big)
+    if big:
+        with part("windscreen"): hq.wiper(M, zk, zb2)
+        with part("chassis", panel="floor"): hq.floor_bolts(M, Y, .0975)
     frunk(M, C, Y, wf, F, dz)
     engine(M, C, Y, wr, R, dz, big)
     underbody(M, C, Y, wf, wr, F, R, dz, big)
@@ -482,7 +521,9 @@ def wheels(M, P, C, rf, rr):
             c = Vector((s * (xo - w / 2), y, r)); a = Vector((s, 0, 0)); h = w / 2
             with part(nm):
                 R = r * .745                                # disk radiusi (20-21")
-                lathe("tyre", c, a, [(R, h * .80), (R + .012, h * .97), (R + .035, h * 1.0), (r - .028, h * .985), (r - .010, h * .93), (r - .002, h * .80), (r, h * .55), (r, h * .56), (r - .007, h * .55), (r - .007, h * .47), (r, h * .46),
+                hq5 = C["P"] == "GX05"
+                if hq5: hq.tyre(M, c, a, r, R, h, s)
+                else: lathe("tyre", c, a, [(R, h * .80), (R + .012, h * .97), (R + .035, h * 1.0), (r - .028, h * .985), (r - .010, h * .93), (r - .002, h * .80), (r, h * .55), (r, h * .56), (r - .007, h * .55), (r - .007, h * .47), (r, h * .46),
                                      (r, h * .16), (r - .007, h * .15), (r - .007, h * .07), (r, h * .06), (r, -h * .06), (r - .007, -h * .07), (r - .007, -h * .15), (r, -h * .16), (r, -h * .46), (r - .007, -h * .47), (r - .007, -h * .55), (r, -h * .56),
                                      (r - .002, -h * .80), (r - .012, -h * .94), (r - .03, -h), (R, -h * .85)], M["rubber"], 96)
                 lathe("rim_barrel", c, a, [(R + .004, h * .82), (R + .002, h * .90), (R - .010, h * .90), (R - .016, h * .80), (R - .022, h * .30), (R - .03, -h * .8), (R, -h * .84), (R + .004, -h * .8), (R - .01, 0)], M["rim"], 96, closed=True)
@@ -490,6 +531,7 @@ def wheels(M, P, C, rf, rr):
                 n = 10 if C["P"] == "GX05" else 7
                 spokes(c, a, R - .008, h, n, M["rim"], C["P"] == "GX05")
                 lathe("rim_hub", c, a, [(0, h * .28), (.066, h * .28), (.066, h * .50), (.055, h * .62), (.036, h * .66), (0, h * .66)], M["rim"], 40)
+                if hq5: hq.rim_extra(M, c, a, R, h, s, "logo_wheel", _mark(.040, M["silver"], .0014))
                 lathe("centre_lock", c, a, [(.034, h * .60), (.034, h * .76), (.028, h * .80), (.018, h * .80), (.015, h * .70), (0, h * .70)], M["alu"] if s < 0 else M["alu"], 6 * 4)
                 lathe("centre_ring", c, a, [(.041, h * .655), (.041, h * .69), (.035, h * .69)], M["cyan"] if C["thrust"] else M["chrome"], 32)
                 for k, st in enumerate(("G'IROT  SPORT", "G'IROT  SPORT")):
@@ -501,6 +543,7 @@ def wheels(M, P, C, rf, rr):
                 for k in range(48):
                     t = k * math.pi / 24; rr_ = (.115, .145, .175)[k % 3]
                     lathe("disc_hole", c + Vector((0, math.cos(t) * rr_, math.sin(t) * rr_)), a, [(.005, xd + .0184), (0, xd + .0184)], M["dark"], 8)
+                if C["P"] == "GX05": hq.brake_extra(M, c, a, xd, y, 0 if y < 0 else math.pi)
                 t0 = 0 if y < 0 else math.pi                # support o'q orqasida/oldida
                 pts = []
                 for t in np.linspace(-.52, .52, 9): pts.append((t, .222))
@@ -544,6 +587,20 @@ def ring_text(s, c, a, r, size, t0, m):
     for p in o.data.vertices:
         t = t0 - p.co.x / r; q = r + p.co.y
         p.co = c + (u * math.cos(t) + v * math.sin(t)) * q + a * p.co.z
+
+
+def _mark(h, m, ext=.0012):
+    return lambda nm, p, x, n, cf=None: brand.logo(nm, Matrix.Translation(p) @ rot_basis(x, n), h, m, ext, .0002, 10, cf)
+
+
+def interior_hq(M, Y, dz, roofz):
+    with part("chassis"): hq.interior(M, Y, dz, None, roofz)
+    for s, n in ((-1, "seat_dside_f"), (1, "seat_pside_f")):
+        with part("chassis", seat=n):
+            x = s * .37; y = Y(-.12); d = dz * .5; a = -.42
+            back = lambda px, h, dep, x=x: Vector((x + px, y - .20 + math.sin(a) * h + math.cos(a) * dep, .34 + d + math.cos(a) * h - math.sin(a) * dep))
+            hq.seat(M, x, y, d, back, _mark(.066, M["silver"]))
+    with part("steeringwheel"): hq.yoke(M, Y, dz, _mark(.068, M["silver"]))
 
 
 def interior(M, P, C, Y, dz, big):
@@ -674,7 +731,8 @@ def engine(M, C, Y, wr, R, dz, big):
                 tube("charge_pipe", [(s * .40, ye + .16, .66 + d), (s * .30, ye + .27, .72 + d), (s * .10, ye + .26, .735 + d)], .024, M["alu"], 14)
                 tube("charge_pipe", [(s * .41, ye - .33, .63 + d), (s * .32, ye - .42, .70 + d), (s * .10, ye - .32, .735 + d)], .024, M["alu"], 14)
             box("intake_plenum", (0, ye - .02, .735 + d), (.15, .56, .075), M["carbon"], .03, seg=4)
-            badge("logo_engine", Matrix.Translation((0, ye - .05, .772 + d)) @ rot_basis((-1, 0, 0), (0, 0, 1)), .055, M["badge"], M["cyan"], M["black"])
+            if big: _mark(.110, M["silver"], .002)("logo_engine", (0, ye - .05, .7725 + d), (1, 0, 0), (0, 0, 1))
+            else: badge("logo_engine", Matrix.Translation((0, ye - .05, .772 + d)) @ rot_basis((-1, 0, 0), (0, 0, 1)), .055, M["badge"], M["cyan"], M["black"])
         else:
             box("engine_block", (0, ye, .42), (.30, .50, .34), M["alu"], .02); box("cylinder_head", (0, ye, .625), (.26, .50, .09), M["steel"], .012)
             box("valve_cover", (0, ye, .695), (.23, .49, .07), M["carbon"], .025, seg=4)

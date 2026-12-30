@@ -4,7 +4,7 @@ import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy, io, math, struct, importlib, collections, numpy as np
 from mathutils import Matrix, Vector
 from PIL import Image
-import car, prim
+import car, prim, hq
 
 SZ = "bl_ext.user_default.sollumz_dev"
 NAMES = {"gx1_street": "gx1street", "gx1_aero": "gx1aero", "gx05_apex": "gx05apex"}
@@ -19,8 +19,15 @@ SH = {
     "glass_lens": ("vehicle_vehglass.sps", "CUSTOM", "lens"),
     "alcantara": ("vehicle_interior.sps", "CUSTOM", "white"), "leather_accent": ("vehicle_interior.sps", "INTERIOR_TRIM", "white"),
     "screen": ("vehicle_dash_emissive.sps", "CUSTOM", "white"),
+    # GX05 yuqori sifat materiallari (hq.py)
+    "ui_driver": ("vehicle_dash_emissive.sps", "CUSTOM", "ui_driver"), "ui_centre": ("vehicle_dash_emissive.sps", "CUSTOM", "ui_centre"),
+    "suede_grey": ("vehicle_interior.sps", "CUSTOM", "white"), "leather_black": ("vehicle_interior.sps", "CUSTOM", "white"), "leather_teal": ("vehicle_interior.sps", "INTERIOR_TRIM", "white"),
+    "carpet": ("vehicle_interior.sps", "CUSTOM", "white"), "plastic_soft": ("vehicle_interior.sps", "CUSTOM", "white"), "belt_webbing": ("vehicle_interior.sps", "CUSTOM", "white"), "thread": ("vehicle_interior.sps", "CUSTOM", "white"),
+    "lens_red": ("vehicle_paint1.sps", "CUSTOM", "white"), "lens_amber": ("vehicle_paint1.sps", "CUSTOM", "white"),
 }
-LIGHTS = {"light_cyan": (40, 215, 255), "light_white": (240, 247, 255), "light_red": (255, 26, 20), "light_amber": (255, 140, 20), "nozzle_core": (50, 150, 255), "letter_lit": (235, 245, 255)}
+NRM = {"leather_black": "leather_n", "leather_teal": "leather_n", "suede_grey": "fabric_n", "carpet": "fabric_n", "belt_webbing": "fabric_n", "plastic_soft": "leather_n"}
+LID = {"ind_f": (5, 6), "ind_r": (7, 8), "brake": (9, 10), "rev": (12, 13)}       # GTA chiroq raqamlari: har chiroq o'z vazifasida yonadi
+LIGHTS = {"light_cyan": (40, 215, 255), "light_white": (240, 247, 255), "light_red": (255, 26, 20), "light_amber": (255, 140, 20), "nozzle_core": (50, 150, 255), "letter_lit": (235, 245, 255), "light_brake": (255, 20, 14), "light_reverse": (244, 248, 255)}
 
 
 def dds(path, img, dxt5=False):
@@ -37,15 +44,27 @@ def dds(path, img, dxt5=False):
     open(path, "wb").write(hd + b"".join(lv))
 
 
+def normal_map(seed, blur, k, n=256):
+    """Takrorlanadigan relyef teksturasi (teri / mato)."""
+    f = np.fft.rfft2(np.random.default_rng(seed).normal(size=(n, n))); y, x = np.fft.fftfreq(n)[:, None], np.fft.rfftfreq(n)[None]; q = np.hypot(x, y)
+    h = np.fft.irfft2(f * np.exp(-(q * blur) ** 2) * q, (n, n)); h /= h.std(); dx, dy = (np.roll(h, 1, 1) - np.roll(h, -1, 1)) * k, (np.roll(h, 1, 0) - np.roll(h, -1, 0)) * k
+    v = np.stack([dx, dy, np.ones_like(h)], -1); v /= np.linalg.norm(v, axis=-1, keepdims=True); return Image.fromarray(np.uint8(v * 127 + 128))
+
+
 def textures(key, d):
     os.makedirs(d, exist_ok=True); s = lambda c: Image.new("RGBA", (16, 16), c)
-    a = prim.carbon_forged() if key == "gx05_apex" else prim.carbon_twill()
+    a = hq.forged(512, 1300) if key == "gx05_apex" else prim.carbon_twill()
     r = np.random.default_rng(1).integers(14, 26, (128, 128)).astype(np.uint8)
     T = {"white": (s((255,) * 4), 0), "nrm": (s((128, 128, 255, 255)), 0), "spec": (s((200, 200, 200, 255)), 0),
          "dirt": (s((90, 80, 66, 255)), 0), "rubber": (Image.fromarray(np.stack([r] * 3, -1)), 0),
          "carbon": (Image.fromarray(np.uint8(np.clip(a * 255 * 2.4, 0, 255))), 0),
          "glass": (s((26, 30, 34, 130)), 1), "glassdark": (s((10, 11, 13, 190)), 1), "lens": (s((235, 240, 245, 40)), 1)}
-    for n, c in LIGHTS.items(): T[n] = (s(c + (255,)), 0)
+    if key == "gx05_apex":
+        T["ui_driver"] = (hq.ui_driver().resize((1024, 256), Image.LANCZOS), 0); T["ui_centre"] = (hq.ui_centre().resize((512, 512), Image.LANCZOS), 0)
+        T["leather_n"] = (normal_map(3, 9, .35), 0); T["fabric_n"] = (normal_map(4, 3, .40), 0)
+    for n, c in LIGHTS.items():
+        if key != "gx05_apex" and n in ("light_brake", "light_reverse"): continue
+        T[n] = (s(c + (255,)), 0)
     out = {}
     for n, (im, al) in T.items():
         p = os.path.join(d, f"girot_{n}.dds"); dds(p, im, al); i = bpy.data.images.load(p); i.name = f"girot_{n}.dds"; out[n] = i
@@ -59,7 +78,7 @@ def shader_material(m, T, S):
     n = S.create_shader(fn); n.name = f"{name}_{fn[:-4]}"
     for nd in n.node_tree.nodes:
         if nd.bl_idname == "ShaderNodeTexImage":
-            t = {"DiffuseSampler": tex, "BumpSampler": "nrm", "SpecSampler": "spec", "DirtSampler": "dirt"}.get(nd.name)
+            t = {"DiffuseSampler": tex, "BumpSampler": NRM.get(name, "nrm"), "SpecSampler": "spec", "DirtSampler": "dirt"}.get(nd.name)
             if t: nd.image = T[t]; nd.texture_properties.embedded = True
     if layer != "CUSTOM": n.sz_paint_layer = layer
     else:
@@ -75,6 +94,7 @@ def shader_material(m, T, S):
 
 
 def light_id(o, x):
+    if o.get("lid"): return LID[o["lid"]][int(x >= 0)]
     if o.get("part") == "headlight_l": return 1 if x < 0 else 2
     if o.get("part") == "taillight_l": return 3 if x < 0 else 4
     if o.name.startswith("fog_light"): return 11
@@ -186,6 +206,7 @@ def main(key, out):
         for lv, ratio, ms in LODS:
             it = []
             for o in objs:
+                if o.get("hq_only") and lv != LV.VERYHIGH: continue
                 m = lod_mesh(o, max(ratio, .10) if wh else ratio, mats, min(ms, .3) if wh else ms)
                 if m and len(m.polygons): finish(m, o, sh); it.append((m, None if wh else bone_of(o)))
             j = merge(it, f"{g}_{lv.name.lower()}"); done[lv] = j; rep[g, lv.name] = sum(len(p.vertices) - 2 for p in j.data.polygons)

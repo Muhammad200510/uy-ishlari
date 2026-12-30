@@ -102,10 +102,11 @@ def cyl(name, a, b, r, m, r2=None, seg=24, bev=.003):
     return lathe(name, a, b - a, [(0, 0), (r - e, 0), (r, e), (r2, L - e), (max(r2 - e, 0), L), (0, L)], m, seg)
 
 
-def nozzle(name, p, d, r, L, m, inner, seg=40):
+def nozzle(name, p, d, r, L, m, inner, seg=40, back=None):
     """De Laval ko'rinishidagi soplo."""
     lathe(name, p, d, [(r * .55, 0), (r * .5, L * .22), (r * .72, L * .5), (r * .93, L * .8), (r, L), (r * .93, L), (r * .86, L * .8), (r * .62, L * .5), (r * .42, L * .22), (r * .42, 0)], m, seg, closed=True)
     lathe(name + "_core", p, d, [(0, L * .2), (r * .44, L * .2)], inner, seg)
+    if back: lathe(name + "_back", p, d, [(0, L * .02), (r * .60, L * .02)], back, seg)
 
 
 def smooth_path(P, n=10):
