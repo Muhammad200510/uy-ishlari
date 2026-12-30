@@ -54,7 +54,7 @@ def zebra(on):
 
 def main(out, sel="all", samples=32, w=1600, logo=False):
     bpy.ops.wm.read_factory_settings(use_empty=True); os.makedirs(out, exist_ok=True)
-    info = car.build("gx05_apex"); E = studio.rig(info); cam = studio.studio(samples, (w, w * 9 // 16)); studio.SHOTS.update(EXTRA)
+    info = car.build("gx05_apex"); E = studio.rig(info); cam = studio.studio(samples, (w, w * 9 // 16)); studio.SHOTS.update(EXTRA); bpy.context.scene.render.use_persistent_data = False      # aks holda oldingi kadr chiroqlari keshda qoladi
     studio.FILL.update({"17": 6, "18": 9, "19": 9, "27": 30, "29": 9})
     for s in ALL:
         if sel != "all" and not any(s.startswith(q) for q in sel.split(",")): continue

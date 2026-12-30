@@ -61,6 +61,7 @@ def materials(M):
     im = prim.image("carbon_forged_hq", forged())
     for n in M["carbon"].node_tree.nodes:
         if n.type == "TEX_IMAGE": n.image = im
+    P("core")["Emission Strength"].default_value *= .12            # soplo ichi: yaltiroq doira emas, xira ko'k chuqurlik
     c = P("carbon"); c["Roughness"].default_value = .30; c["Coat Weight"].default_value = .8; c["Coat Roughness"].default_value = .05
     for k, tint in (("glass", (.70, .74, .75)), ("glassl", (.96, .97, .98)), ("glassd", (.16, .17, .18))):
         nt = M[k].node_tree; fr = next(n for n in nt.nodes if n.type == "FRESNEL"); g = nt.nodes.new("ShaderNodeNewGeometry"); r = nt.nodes.new("ShaderNodeMapRange")

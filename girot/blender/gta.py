@@ -89,7 +89,7 @@ def shader_material(m, T, S):
         for l in list(b.inputs["IOR"].links): n.node_tree.links.remove(l)
         b.inputs["IOR"].default_value = 1.45
     e = n.node_tree.nodes.get("emissiveMultiplier")
-    if e: e.set("X", {"light_white": 8., "light_red": 5., "letter_lit": 1.5}.get(name, 3.))
+    if e: e.set("X", .4 if name == "nozzle_core" and "logo_dark_nickel" in bpy.data.materials else {"light_white": 8., "light_red": 5., "letter_lit": 1.5}.get(name, 3.))
     return n
 
 
