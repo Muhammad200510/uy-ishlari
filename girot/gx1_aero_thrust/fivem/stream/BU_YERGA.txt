@@ -1,0 +1,1 @@
+gx1aero.yft va gx1aero_hi.yft fayllarini shu yerga qo'ying (qo'llanma: ../../../README.md)

@@ -1,0 +1,1 @@
+gx1street.yft va gx1street_hi.yft fayllarini shu yerga qo'ying (qo'llanma: ../../../README.md)
