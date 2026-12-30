@@ -1,5 +1,7 @@
 # G'IROT GX05 Apex-X
 
+![old](renders/01_old_34.jpg)
+
 GTA V uchun flagman giperkar.
 
 > Raqamlar loyiha g'oyasidan olingan, xayoliy. Suhbatdagi xulosaning o'zi ham shunday: to'liq holda real hayotda yasab bo'lmaydi, GTA moduli sifatida esa mos.
@@ -22,6 +24,6 @@ GTA V uchun flagman giperkar.
 - 0–100 = 0.88 s reaktiv itarish bilan hisoblangan; o'yin ichida o'lchanmagan
 
 ## Fayllar
-- `renders/` – 14 ta rakurs
+- `renders/` – 14 ta rakurs va `15_ostki_sxema.jpg` (yozuvli ostki sxema)
 - `blender/gx05_apex_x_studiya.blend`, `blender/gx05_apex_x.glb`
 - `blender/gx05apex_sollumz.blend`, `gta_xml/`, `fivem/` ([qo'llanma](../README.md))

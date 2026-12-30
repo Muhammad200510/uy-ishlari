@@ -1,5 +1,7 @@
 # G'IROT GX1 Aero-Thrust
 
+![old](renders/01_old_34.jpg)
+
 GTA V versiyasi: GX1 kuzovi + sovuq gazli reaktiv tizim va vakuumli yopishish.
 
 > Raqamlar loyiha g'oyasidan olingan. Bu o'yin moduli uchun xayoliy tavsif, real mashina hisob-kitobi emas.
@@ -23,6 +25,6 @@ GTA V versiyasi: GX1 kuzovi + sovuq gazli reaktiv tizim va vakuumli yopishish.
 - Reaktiv tezlashish 430 km/soatda to'xtaydi (bu chegarani men qo'ydim)
 
 ## Fayllar
-- `renders/` – 14 ta rakurs, `09_ostki_kesim` da soplo, fan va chiqish quvurlari ko'rinadi
+- `renders/` – 14 ta rakurs va `15_ostki_sxema.jpg` (yozuvli ostki sxema), `09_ostki_kesim` da soplo, fan va chiqish quvurlari ko'rinadi
 - `blender/gx1_aero_thrust_studiya.blend`, `blender/gx1_aero_thrust.glb`
 - `blender/gx1aero_sollumz.blend`, `gta_xml/`, `fivem/` ([qo'llanma](../README.md))

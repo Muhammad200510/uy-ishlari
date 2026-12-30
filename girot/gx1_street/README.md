@@ -1,5 +1,7 @@
 # G'IROT GX1 Street
 
+![old](renders/01_old_34.jpg)
+
 Real hayotga mo'ljallangan yo'l versiyasi. **Reaktiv soplo, fan va COPV ballon yo'q.** Chiqish quvurlari orqa bamperning ikki chetida.
 
 > Raqamlar loyiha g'oyasidan olingan maqsad qiymatlar. Ular o'lchanmagan va sinovda tasdiqlanmagan.
@@ -35,6 +37,6 @@ Diqqat:
 - Tormoz, rul, yuqori kuchlanishli batareya va payvand ishlarini malakali usta bajarishi shart.
 
 ## Fayllar
-- `renders/` – 14 ta rakurs
+- `renders/` – 14 ta rakurs va `15_ostki_sxema.jpg` (yozuvli ostki sxema)
 - `blender/gx1_street_studiya.blend`, `blender/gx1_street.glb` – ko'rish va tahrirlash uchun
 - `blender/gx1street_sollumz.blend`, `gta_xml/`, `fivem/` – GTA V uchun ([qo'llanma](../README.md))
