@@ -122,6 +122,18 @@ def lod_mesh(o, ratio, mats, minsize):
     me.materials.clear(); me.materials.append(mats[o["mat"]]); return me
 
 
+HID = ("turbo", "exhaust_", "intake_runner", "spring", "copv", "hv_", "motor_fin", "charge_pipe", "lift_", "brake_disc", "disc_vane", "open_", "clam_", "engine_l", "caliper_", "cam360", "thruster_petal")
+
+
+def ratio0(o):
+    """GX05 VERYHIGH: mayda va kam ko'rinadigan detallar yengillashtiriladi; logotip, yozuv, ekran va kuzov terisi to'liq qoladi."""
+    n = o.name
+    if n.startswith(("logo_", "ui_", "screen", "headlight_l")) or "text" in n: return 1
+    if n.startswith("tyre"): return .60
+    if n.startswith(HID): return .50
+    return .50 if o["maxdim"] < .15 else 1
+
+
 def finish(me, o, shift, bone_inv=None):
     me.transform(shift)
     c = me.color_attributes.new("Color 1", "BYTE_COLOR", "CORNER"); nl = len(me.loops); a = np.ones((nl, 4), np.float32)
@@ -207,7 +219,7 @@ def main(key, out):
             it = []
             for o in objs:
                 if o.get("hq_only") and lv != LV.VERYHIGH: continue
-                m = lod_mesh(o, max(ratio, .10) if wh else ratio, mats, min(ms, .3) if wh else ms)
+                m = lod_mesh(o, 1 if o.name.startswith("logo_") and lv in (LV.VERYHIGH, LV.HIGH) and big else ratio0(o) if big and lv == LV.VERYHIGH else max(ratio, .10) if wh else ratio, mats, min(ms, .3) if wh else ms)
                 if m and len(m.polygons): finish(m, o, sh); it.append((m, None if wh else bone_of(o)))
             j = merge(it, f"{g}_{lv.name.lower()}"); done[lv] = j; rep[g, lv.name] = sum(len(p.vertices) - 2 for p in j.data.polygons)
         holder = done[LV.VERYHIGH]; holder.name = g + ".model"; holder.sollum_type = ST.DRAWABLE_MODEL; holder.parent = dr

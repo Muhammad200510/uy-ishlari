@@ -24,6 +24,9 @@ GTA V uchun flagman giperkar.
 - 0–100 = 0.88 s reaktiv itarish bilan hisoblangan; o'yin ichida o'lchanmagan
 
 ## Fayllar
-- `renders/` – 14 ta rakurs va `15_ostki_sxema.jpg` (yozuvli ostki sxema)
+- `renders/` – 28 ta rakurs va `15_ostki_sxema.jpg` (yozuvli ostki sxema)
+- `solishtirish/` – oldin/keyin rasmlari va logotipning asl SVG bilan solishtirilishi
+- `HOLAT.md` – ish holati, uchburchaklar soni, qolgan kamchiliklar
+- `zaxira_logotipdan_oldin/` – logotip va realizm ishidan oldingi to'liq nusxa
 - `blender/gx05_apex_x_studiya.blend`, `blender/gx05_apex_x.glb`
 - `blender/gx05apex_sollumz.blend`, `gta_xml/`, `fivem/` ([qo'llanma](../README.md))

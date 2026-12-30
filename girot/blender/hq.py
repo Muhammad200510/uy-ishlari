@@ -66,11 +66,11 @@ def materials(M):
         nt = M[k].node_tree; fr = next(n for n in nt.nodes if n.type == "FRESNEL"); g = nt.nodes.new("ShaderNodeNewGeometry"); r = nt.nodes.new("ShaderNodeMapRange")
         r.inputs[3].default_value = 1.5; r.inputs[4].default_value = 1 / 1.5; nt.links.new(g.outputs["Backfacing"], r.inputs[0]); nt.links.new(r.outputs[0], fr.inputs[0])   # ichkaridan ham shaffof
         next(n for n in nt.nodes if n.type == "BSDF_TRANSPARENT").inputs[0].default_value = (*tint, 1)
-    M["alcantara"] = mat("suede_grey", (.026, .027, .030), 0, .95); P("alcantara")["Sheen Weight"].default_value = .12; _bump(M["alcantara"], 1400, .25, .0004, "NOISE")
-    M["hide"] = mat("leather_black", (.018, .018, .019), 0, .42); _bump(M["hide"], 620, .22, .0005)
+    M["alcantara"] = mat("suede_grey", (.040, .042, .046), 0, .95); P("alcantara")["Sheen Weight"].default_value = .12; _bump(M["alcantara"], 1400, .25, .0004, "NOISE")
+    M["hide"] = mat("leather_black", (.032, .032, .034), 0, .42); _bump(M["hide"], 620, .22, .0005)
     M["hide2"] = mat("leather_teal", (.0, .15, .21), 0, .46); _bump(M["hide2"], 620, .22, .0005)
-    M["carpet"] = mat("carpet", (.018, .018, .020), 0, 1.); _bump(M["carpet"], 900, .9, .002, "NOISE")
-    M["plast"] = mat("plastic_soft", (.020, .020, .021), 0, .62); _bump(M["plast"], 1100, .12, .0003)
+    M["carpet"] = mat("carpet", (.055, .056, .060), 0, 1.); _bump(M["carpet"], 900, .9, .002, "NOISE")
+    M["plast"] = mat("plastic_soft", (.045, .046, .048), 0, .62); _bump(M["plast"], 1100, .12, .0003)
     M["thread"] = mat("thread", (.05, .55, .70), 0, .6)
     M["web"] = mat("belt_webbing", (.0, .24, .36), 0, .75); _bump(M["web"], 1500, .3, .0004, "NOISE")
     M["seal"] = mat("rubber_seal", (.010, .010, .010), 0, .55)
@@ -319,7 +319,7 @@ def interior(M, Y, dz, logo, roofz):
     for A, B in zip(Q, Q[1:] + Q[:1]):
         for j in range(18): bm.faces.new((A[j], A[j + 1], B[j + 1], B[j]))
     _obj("cluster_hood", bm, M["alcantara"], 40)
-    n = Vector((0, -math.cos(.25), math.sin(.25))); up = Vector((0, math.sin(.25), math.cos(.25))); c = Vector((0, Y(.47), .565 + dz))
+    n = Vector((0, -math.cos(.25), math.sin(.25))); up = Vector((0, math.sin(.25), math.cos(.25))); c = Vector((0, Y(.47), .598 + dz))
     box("screen_centre_bezel", c, (.186, .014, .236), M["black"], .007, (-.25, 0, 0), 3); screen("screen_centre", c + n * .0074, .17, .22, (1, 0, 0), up, M["ui_centre"])
     text("screen_text", "360° CAM", .019, Matrix.Translation(c + n * .0080 + up * .092) @ basis((1, 0, 0), n), M["letter"], .0003)
     # --- konsol

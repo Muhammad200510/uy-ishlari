@@ -80,7 +80,7 @@ def build(key, level=4):
     tp = lambda L: [(a, Y(b)) for a, b in L]                 # ustki kontur (x,y)
     rf, rr = C["rR"]
     B, K = shape.body(P, level), shape.canopy(P, level)
-    brand.PLACED.clear(); g_ = GAP + (.0015 if big else 0)       # GX05: qirra yumaloqlash uchun zaxira
+    brand.PLACED.clear(); brand.DETAIL = 1. if level >= 4 else .3; g_ = GAP + (.0015 if big else 0)       # GX05: qirra yumaloqlash uchun zaxira
     ob = lambda s, n, m, sharp=False: to_object(s, n, M[m], sharp=sharp) if s.f else None
 
     # --- balandlik maydonlari: gumbaz va kuzov kesishuvi ---
@@ -768,7 +768,7 @@ def underbody(M, C, Y, wf, wr, F, R, dz, big):
     z = .165
     with part("chassis", system="under"):
         for s in (1, -1):
-            box("battery_pack", (s * .45, Y(.08), z + .012), (.50, 1.24, .055), M["batt"], .01)
+            box("battery_pack", (s * .45, Y(.08), z + (.004 if big else .012)), (.50, 1.24, .038 if big else .055), M["batt"], .01)
             for k in range(6): box("battery_module", (s * .45, Y(.60) - k * .205, z - .017), (.44, .18, .010), M["steel"], .004)
             tube("exhaust_pipe", [(s * .20, Y(-.95), .26), (s * .10, Y(-1.10), z + .035), (s * .09, wr, z + .035), (s * .10, wr - .30, z + .03), (s * .16, wr - .52, .30 + dz), (s * (.07 if C["thrust"] else .50), R + .14, .40 + dz * .9)], .030, M["ti"], 16)
             lathe("cat_converter", (s * .10, Y(-1.02), z + .035), (0, -1, 0), [(.03, 0), (.05, .04), (.05, .17), (.03, .21)], M["heat"], 28)

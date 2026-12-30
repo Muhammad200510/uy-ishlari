@@ -35,11 +35,14 @@ def shape(n=12):
     return [p for p in (g.geoms if isinstance(g, MultiPolygon) else [g]) if p.area > .01]
 
 
+DETAIL = 1.                                                 # o'yin eksportida egri chiziq bo'laklari kamroq (kamida 10: SVG bilan moslik > 99%)
+
+
 def logo(name, M, height, m, ext=.0012, bev=.0004, n=12, conform=None):
     """M: x - o'ngga (tomoshabinga nisbatan), y - yuqoriga, z - tashqariga. height - belgi balandligi (m).
     conform(p, d) -> sirt nuqtasi: belgi egri panelga botmasdan yopishadi."""
-    P = shape(n); b = np.array([p.bounds for p in P]); x0, y0 = b[:, :2].min(0); x1, y1 = b[:, 2:].max(0); k = height / (y1 - y0); cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
-    c = bpy.data.curves.new(name, "CURVE"); c.dimensions = "2D"; c.fill_mode = "BOTH"; c.extrude = ext / 2; c.bevel_depth = bev; c.bevel_resolution = 1; c.offset = -bev
+    P = shape(max(10, round(n * DETAIL))); b = np.array([p.bounds for p in P]); x0, y0 = b[:, :2].min(0); x1, y1 = b[:, 2:].max(0); k = height / (y1 - y0); cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    c = bpy.data.curves.new(name, "CURVE"); c.dimensions = "2D"; c.fill_mode = "BOTH"; c.extrude = ext / 2; c.bevel_depth = bev; c.bevel_resolution = 1 if DETAIL >= 1 else 0; c.offset = -bev
     for p in P:
         for ring in [p.exterior, *p.interiors]:
             q = [((x - cx) * k, -(y - cy) * k) for x, y in list(ring.coords)[:-1]]                 # SVG y pastga -> y yuqoriga

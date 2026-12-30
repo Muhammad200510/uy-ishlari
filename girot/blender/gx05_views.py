@@ -18,6 +18,7 @@ EXTRA = {
     "25_fara": ((-1.75, 3.55, 1.0), (-.70, 1.95, .56), 85, {}),
     "26_orqa_chiroq": ((1.9, -4.2, .95), (.55, -2.3, .60), 85, {}),
     "27_eshik_ichi": ((-2.9, 1.0, 1.55), (-.62, .10, .72), 42, dict(door_dside_f=1)),
+    "29_eshik_qoplamasi": ((.30, -.30, .86), (-.95, .22, .42), 22, {}),
     "28_tom": ((-1.9, -2.7, 3.2), (0, -.45, 1.0), 50, {}),
 }
 ALL = {**studio.SHOTS, **EXTRA}
@@ -54,7 +55,7 @@ def zebra(on):
 def main(out, sel="all", samples=32, w=1600, logo=False):
     bpy.ops.wm.read_factory_settings(use_empty=True); os.makedirs(out, exist_ok=True)
     info = car.build("gx05_apex"); E = studio.rig(info); cam = studio.studio(samples, (w, w * 9 // 16)); studio.SHOTS.update(EXTRA)
-    studio.FILL.update({"17": 6, "18": 9, "19": 9, "27": 30})
+    studio.FILL.update({"17": 6, "18": 9, "19": 9, "27": 30, "29": 9})
     for s in ALL:
         if sel != "all" and not any(s.startswith(q) for q in sel.split(",")): continue
         t = time.time(); k = "kun" if "kun" in s else "tun" if "tun" in s else "zebra" if "aks" in s else "studio"
