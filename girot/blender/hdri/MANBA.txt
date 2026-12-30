@@ -1,0 +1,1 @@
+HDRI suratlari: npm paketi @pmndrs/assets (CC0 1.0). Faqat render yoritishi uchun, o'yin fayliga kirmaydi.

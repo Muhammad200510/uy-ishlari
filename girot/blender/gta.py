@@ -129,8 +129,8 @@ def ratio0(o):
     """GX05 VERYHIGH: mayda va kam ko'rinadigan detallar yengillashtiriladi; logotip, yozuv, ekran va kuzov terisi to'liq qoladi."""
     n = o.name
     if n.startswith(("logo_", "ui_", "screen", "headlight_l")) or "text" in n: return 1
-    if n.startswith("tyre"): return .60
-    if n.startswith(HID): return .50
+    if n.startswith("tyre") and "serration" not in n: return .60
+    if n.startswith(HID) or n.startswith(("strut", "loom", "hose", "screw", "headlight_rib", "tyre_serration", "bell_bolt", "disc_slot", "motor_fin", "turbo_scroll", "hv_cable", "charge_pipe", "copv_under", "door_pull")): return .50
     return .50 if o["maxdim"] < .15 else 1
 
 

@@ -157,9 +157,9 @@ def taillight(M, R, zc, yr):
     for s in (1, -1):
         for k in range(3):
             x = s * (.60 + k * .072); P = [(x, yr(x) + .040, zc + .07 - k * .006), (x + s * .028, yr(x) + .038, zc + .01), (x + s * .012, yr(x) + .042, zc - .05)]
-            tube("taillight_pocket", [Vector(p) + Vector((0, .008, 0)) for p in P], .0125, M["redlens"], 10); tube("taillight_claw", P, .0055, M["brake"], 8)["lid"] = "brake"
+            tube("taillight_pocket", [Vector(p) + Vector((0, .008, 0)) for p in P], .0125, M["redlens"], 18); tube("taillight_claw", P, .0055, M["brake"], 14)["lid"] = "brake"
         x = s * .805; P = [(x, yr(x) + .036, zc + .045), (x + s * .020, yr(x) + .034, zc + .005), (x + s * .008, yr(x) + .038, zc - .045)]     # burilish chirog'i
-        tube("indicator_pocket", [Vector(p) + Vector((0, .008, 0)) for p in P], .0115, M["amberlens"], 10); tube("indicator_rear", P, .0050, M["amber"], 8)["lid"] = "ind_r"
+        tube("indicator_pocket", [Vector(p) + Vector((0, .008, 0)) for p in P], .0115, M["amberlens"], 18); tube("indicator_rear", P, .0050, M["amber"], 14)["lid"] = "ind_r"
         x = s * .66; xs = np.linspace(-.055, .055, 7)       # orqaga yurish chirog'i
         tube("reverse_pocket", [(x + a, yr(x + a) + .046, zc - .088) for a in xs], .0095, M["refl"], 10, 1); tube("reverse_lamp", [(x + a, yr(x + a) + .040, zc - .088) for a in xs], .0055, M["bulb"], 8, 1)["lid"] = "rev"
     xs = np.linspace(-.80, .80, 41)

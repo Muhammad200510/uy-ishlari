@@ -5,7 +5,7 @@ from scipy.interpolate import LinearNDInterpolator, NearestNDInterpolator
 import shape
 from surf import *
 from prim import *
-import prim, hq, brand
+import prim, hq, hq2, brand
 
 GAP = .0028
 CY = (.02, .75, 1.)
@@ -66,7 +66,7 @@ def materials(key):
     M["tank"] = mat("copv", (.018, .020, .024), .1, .28, 1)
     M["orange"] = mat("hv_cable", (.85, .20, .01), 0, .45)
     M["batt"] = mat("battery", (.10, .11, .12), .7, .4)
-    if key == "gx05_apex": hq.materials(M)
+    if key == "gx05_apex": hq.materials(M); hq2.materials(M)
     return M
 
 
@@ -148,11 +148,13 @@ def build(key, level=4):
             _, B = B.split(lambda v: np.where(v[:, 1] < R + .40, np.hypot(np.abs(v[:, 0]) - hx, v[:, 2] - hz) - hr, 1.))
     # orqa fasad: chuqur qora panel
     rz = [(-.1, .47 + dz), (.80, .47 + dz), (.865, .60 + dz), (.82, .735 + dz), (.60, .765 + dz), (-.1, .775 + dz)]
-    _, B = opening(B, front(rz, .012, -R - .5, -1), .055, "black", "carbon", "bumper_r")
+    _, B = opening(B, front(rz, .012, -R - .5, -1), .055, "satin" if big else "black", "carbon", "bumper_r")
     # oldingi havo kirishlari
     for q, d in (([(-.1, .185), (.36, .185), (.41, .235), (.34, .285), (-.1, .295)], .10), ([(.47, .195), (.70, .20), (.735, .30), (.69, .325), (.52, .275)], .09)):
         q = [(a, b + dz * .85) for a, b in q]
         a, B = opening(B, front(q, .012, wf + .35), d, "dark", "carbon", "bumper_f")
+        if big:
+            with part("bumper_f"): hq2.hexmesh("intake_mesh", a.offset(d - .022), 1, M["mesh"])
         with part("bumper_f"):                              # panjara lamellari
             x0, x1 = max(q[0][0], 0) - .02, max(p[0] for p in q); zz = [p[1] for p in q]
             for s in ((1, -1) if q[0][0] > 0 else (1,)):
@@ -167,12 +169,15 @@ def build(key, level=4):
 
     # yon havo kirishi (dvigatel sovutish) va old qanot orqasidagi jabra
     si = yp([(-.60, .33), (-.885, .36), (-.90, .50), (-.80, .655), (-.66, .70), (-.585, .60)])
-    _, B = opening(B, side(si, .014, .6), .13, "dark", "carbon")
+    a, B = opening(B, side(si, .014, .6), .13, "dark", "carbon")
     with part("chassis"):
+        if big: hq2.hexmesh("intake_mesh", a.offset(.085), 0, M["mesh"])
         for s in (1, -1):
             box("intake_blade", (s * .905, Y(-.73), .50 + dz), (.075, .030, .33), M["carbon"], .008, (math.radians(-14), 0, s * .22))
     fv = yp([(.93, .36), (.875, .36), (.86, .62), (.895, .665), (.945, .60)])
-    _, B = opening(B, side(fv, .008, .6), .07, "dark", "carbon")
+    a, B = opening(B, side(fv, .008, .6), .07, "dark", "carbon")
+    if big:
+        with part("chassis"): hq2.hexmesh("intake_mesh", a.offset(.040), 0, M["mesh"], .016, .0024)
     if big:                                                 # old qanot ustidagi teshiklar
         for k in range(3):
             yy = wf + .13 - k * .11
@@ -188,6 +193,7 @@ def build(key, level=4):
             ind, _ = a.offset(.034).split(top(tp([(.74, 1.790), (.80, 1.708), (.835, 1.650), (.83, 1.632), (.79, 1.690), (.735, 1.772)]), .0, .3))
             o = ob(ind, "indicator_front", "amber")
             if o: o["lid"] = "ind_f"
+        if big: hq2.headlight(M, Y, zb2)
         for s in (1, -1):
             if big: hq.headlight(M, zb2, Y, s); continue
             for x, y in ((.585, 1.965), (.665, 1.89), (.735, 1.80)):
@@ -198,10 +204,11 @@ def build(key, level=4):
                 lathe("headlight_ring", p + Vector((0, .022, .003)), d, [(.0135, 0), (.0135, .009), (.017, .009), (.017, 0)], M["chrome"], 20)
     # kapot (bonnet)
     bo = tp([(-.1, 1.93), (.36, 1.90), (.50, 1.72), (.545, 1.40), (.535, 1.16), (.48, 1.10), (-.1, 1.20)] if not big else [(-.1, 1.93), (.34, 1.90), (.47, 1.72), (.52, 1.40), (.52, 1.20), (.44, 1.16), (-.1, 1.28)])
-    bonnet, B = cut(B, top(bo, .02, .35))
+    bonnet, B = cut(B, top(bo, .02, .35)); bonnet0 = bonnet
     with part("bonnet"):
         v1 = tp([(.12, 1.62), (.37, 1.56), (.43, 1.36), (.38, 1.33), (.14, 1.44)] if not big else [(.09, 1.70), (.34, 1.62), (.43, 1.36), (.40, 1.31), (.11, 1.46)])
         a, bonnet = opening(bonnet, top(v1, .012, .35), .045, "dark", "carbon", "bonnet")
+        if big: hq2.hexmesh("vent_mesh", a.offset(.034), 2, M["mesh"], .016, .0024)
         for s in (1, -1):
             for t in (.25, .5, .75):
                 x = .25; y = Y(1.60) * (1 - t) + Y(1.38) * t; z = float(zb2(x, y))
@@ -339,7 +346,7 @@ def build(key, level=4):
     with part("taillight_l"):
         for z, hh, m in ((zc + .095, .0065, "red"), (zc + .073, .003, "red")):
             xs = np.linspace(-.80, .80, 41)
-            tube("taillight_bar", [(x, yr(x) + (.030 if big else .040), z - .05 * max(0, abs(x) - .55)) for x in xs], hh, M[m], 8, 1)
+            tube("taillight_bar", [(x, yr(x) + (.030 if big else .040), z - .05 * max(0, abs(x) - .55)) for x in xs], hh, M[m], 16 if big and level > 3 else 8, 1)
         if big: hq.taillight(M, R, zc, yr)
         for s in (1, -1):
             if big: break
@@ -483,6 +490,9 @@ def build(key, level=4):
         "door_pside_f": (ax_a, tuple(np.subtract(ax_b, ax_a)), 74),
         "door_dside_f": ((-ax_a[0],) + ax_a[1:], (-(ax_b[0] - ax_a[0]), ax_b[1] - ax_a[1], ax_b[2] - ax_a[2]), -74),
     }
+    if big:
+        hq2.lids(M, Y, dz, bonnet0, boot, hinge, zb2, part)
+        with part("chassis"): hq2.frunk(M, Y, dz); hq2.aero_screws(M, Y, dz, nose)
     return dict(key=key, C=C, P=P, Y=Y, hinge=hinge, M=M, rR=(rf, rr))
 
 
@@ -529,7 +539,8 @@ def wheels(M, P, C, rf, rr):
                 lathe("rim_barrel", c, a, [(R + .004, h * .82), (R + .002, h * .90), (R - .010, h * .90), (R - .016, h * .80), (R - .022, h * .30), (R - .03, -h * .8), (R, -h * .84), (R + .004, -h * .8), (R - .01, 0)], M["rim"], 96, closed=True)
                 lathe("rim_lip", c, a, [(R + .001, h * .905), (R - .008, h * .915), (R - .010, h * .895)], M["alu"], 96)
                 n = 10 if C["P"] == "GX05" else 7
-                spokes(c, a, R - .008, h, n, M["rim"], C["P"] == "GX05")
+                if hq5: hq2.spokes(c, a, R - .008, h, n, M["rim"]); hq2.sidewall(M, c, a, r, R, h, y, ring_text)
+                else: spokes(c, a, R - .008, h, n, M["rim"], False)
                 lathe("rim_hub", c, a, [(0, h * .28), (.066, h * .28), (.066, h * .50), (.055, h * .62), (.036, h * .66), (0, h * .66)], M["rim"], 40)
                 if hq5: hq.rim_extra(M, c, a, R, h, s, "logo_wheel", _mark(.040, M["silver"], .0014))
                 lathe("centre_lock", c, a, [(.034, h * .60), (.034, h * .76), (.028, h * .80), (.018, h * .80), (.015, h * .70), (0, h * .70)], M["alu"] if s < 0 else M["alu"], 6 * 4)
@@ -543,7 +554,7 @@ def wheels(M, P, C, rf, rr):
                 for k in range(48):
                     t = k * math.pi / 24; rr_ = (.115, .145, .175)[k % 3]
                     lathe("disc_hole", c + Vector((0, math.cos(t) * rr_, math.sin(t) * rr_)), a, [(.005, xd + .0184), (0, xd + .0184)], M["dark"], 8)
-                if C["P"] == "GX05": hq.brake_extra(M, c, a, xd, y, 0 if y < 0 else math.pi)
+                if C["P"] == "GX05": hq.brake_extra(M, c, a, xd, y, 0 if y < 0 else math.pi); hq2.disc(M, c, a, xd, y)
                 t0 = 0 if y < 0 else math.pi                # support o'q orqasida/oldida
                 pts = []
                 for t in np.linspace(-.52, .52, 9): pts.append((t, .222))
