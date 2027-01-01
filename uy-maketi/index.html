@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="uz"><head><meta charset="utf-8">
 <title>12 sotixli hovli uy</title>
-<meta name="claude:search" content="Interactive 3D architectural maquette (maket) of a two-storey family house on a 12 sotix, 30 by 40 metre plot, in Uzbek. Turn the model, lift off the roof to see each furnished floor, change the time of day, and read the floor plans and land-use balance. Sky-coloured stage with brick, white plaster and turquoise tile.">
+<meta name="claude:search" content="House project page in Uzbek for a two-storey family house on a 12 sotix, 30 by 40 metre plot. It has realistic renders, a turnable 3D maquette with lift-off floors, six architectural drawing sheets and a construction cost calculator (smeta). Brick, white plaster and turquoise tile look.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Unbounded:wght@500&display=swap">
 <style>
@@ -49,10 +49,30 @@ button:hover{background:#e3f1f1}button[aria-pressed=true]{background:var(--teal)
 @media(max-width:760px){.facts dl,.mat{grid-template-columns:repeat(2,minmax(0,1fr))}
 .bars div{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}.bars .t{grid-column:1/-1;grid-row:2}
 button{padding:0 11px}#stage{height:92vh;min-height:640px}.time input{width:120px}}
+
+.hero{position:relative;background:#16303a;color:#fff}.hero img{display:block;width:100%;height:min(86vh,860px);min-height:520px;object-fit:cover;object-position:45% 50%}
+.hero div{position:absolute;inset:0 0 auto;padding:clamp(20px,3.4vw,44px) max(4vw,16px) 90px;background:linear-gradient(#0b2630c9,#0b263000)}.hero p{margin-top:10px;font-size:18px;max-width:46ch}
+nav{display:flex;gap:4px;padding:6px max(4vw,16px);background:var(--bg);border-bottom:1px solid var(--line);overflow-x:auto}nav a{flex:none;color:var(--tealtx);font-weight:500;padding:10px 12px;text-decoration:none}nav a:hover{text-decoration:underline}
+.gal{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:26px;padding-bottom:10px}.gal figure{flex:0 0 min(100%,980px);scroll-snap-align:start;margin:0}.gal img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;display:block;border-radius:4px}figcaption{margin-top:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}.row button,.bt{background:var(--field)}.row button:hover{background:var(--line)}.row button[aria-pressed=true]{background:var(--teal);color:#fff}
+.scroll{overflow-x:auto}#sheet{margin-top:16px;border:1px solid var(--line);background:#fff}#sheet svg{display:block;width:100%;min-width:960px;height:auto}
+.cost{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:clamp(24px,4vw,56px);margin-top:28px}.sum{background:var(--teal);color:#fff;padding:24px;border-radius:6px;align-self:start}.sum strong{display:block;font:500 clamp(30px,4vw,46px)/1.1 Unbounded,sans-serif;margin:6px 0}.sum p+p{margin-top:12px}
+fieldset{border:0;margin:0 0 22px;padding:0}legend{font-weight:600;padding:0 0 8px}.cost .lv{display:flex;flex-wrap:wrap;gap:8px}.lv label{display:flex;gap:8px;align-items:center;min-height:44px;padding:0 14px;background:var(--field);border-radius:6px;cursor:pointer}input[type=radio],input[type=checkbox]{width:20px;height:20px;accent-color:var(--teal);margin:0;flex:none}
+#rate{font:16px "Golos Text",sans-serif;width:8em;min-height:44px;padding:0 10px;border:1px solid var(--mute);border-radius:6px;background:var(--bg);color:var(--ink)}
+.it{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}.it small{grid-column:2/-1;font-size:14px;color:var(--mute)}.it b{font-variant-numeric:tabular-nums}.it.off b{opacity:.45}
+.src{margin-top:24px;font-size:15px;color:var(--mute);max-width:none}.src a{color:var(--tealtx)}
+#stage h2{font-size:clamp(24px,3.4vw,38px)}#stage.flat h2{font-size:20px}
+@media(max-width:860px){.cost{grid-template-columns:minmax(0,1fr)}}
+html{scroll-behavior:smooth}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style></head><body>
-<section id="stage" aria-label="Uyning 3D maketi">
+<header class="hero"><img src="rasm/garden.jpg" alt="Hovli tomondan uy: hovuz, terrasa, tokli ayvon va gullar" width="1920" height="1080"><div><h1>12 sotixli hovli uy</h1><p>Ikki qavatli uy, hovuz, so‘ri va mevali bog‘. Yer 30 × 40 m.</p></div></header>
+<nav aria-label="Bo‘limlar"><a href="#rasmlar">Rasmlar</a><a href="#maket">3D maket</a><a href="#xonalar">Xonalar</a><a href="#chizmalar">Chizmalar</a><a href="#smeta">Mablag‘</a></nav>
+<section class="band facts"><dl class="in">
+<div><dd>1200 m²</dd><dt>yer maydoni</dt></div><div><dd>336 m²</dd><dt>ikki qavat, garajsiz</dt></div><div><dd>4 xona</dd><dt>3 yotoqxona va kabinet</dt></div><div><dd>2 mashina</dd><dt>yopiq garajda, 42 m²</dt></div></dl></section>
+<section class="band" id="rasmlar"><div class="in"><h2>Uy qurilgach shunday ko‘rinadi</h2><p class="sub">Rasmlar chizmadagi o‘lchamlar bo‘yicha hisoblab chiqarilgan.</p><div class="gal" id="gal" tabindex="0"></div><div class="row"><button id="gp">Oldingi</button><button id="gn">Keyingi</button></div></div></section>
+<span id="maket"></span><section id="stage" aria-label="Uyning 3D maketi">
 <div id="load">Maket yig‘ilmoqda…</div><div id="labs" aria-hidden="true"></div>
-<div class="head"><h1>12 sotixli hovli uy</h1><p>30 × 40 m yer, ikki qavatli uy, hovuz, so‘ri va mevali bog‘. Aylantirish uchun maketni suring.</p></div>
+<div class="head"><h2>Maketni aylantiring</h2><p>Qavatlarni oching, soatni o‘zgartiring.</p></div>
 <div class="ctl">
 <div class="seg" id="mode" role="group" aria-label="Qavat"><button data-v="0">Butun uy</button><button data-v="2">2-qavat</button><button data-v="1">1-qavat</button></div>
 <div class="seg" id="view" role="group" aria-label="Ko‘rinish"><button data-v="garden">Hovli</button><button data-v="street">Ko‘cha</button><button data-v="top">Tepadan</button></div>
@@ -60,18 +80,25 @@ button{padding:0 11px}#stage{height:92vh;min-height:640px}.time input{width:120p
 <div class="seg" role="group" aria-label="Masshtab"><button id="zo" aria-label="Uzoqlashtirish">−</button><button id="zi" aria-label="Yaqinlashtirish">+</button></div>
 </div></section>
 
-<section class="band facts"><dl class="in">
-<div><dd>1200 m²</dd><dt>yer maydoni</dt></div><div><dd>336 m²</dd><dt>ikki qavat, garajsiz</dt></div><div><dd>4 xona</dd><dt>3 yotoqxona va kabinet</dt></div><div><dd>2 mashina</dd><dt>yopiq garajda, 42 m²</dt></div></dl></section>
 
-<section class="band"><div class="in"><h2>Mehmon ko‘cha tomonda, oila bog‘ tomonda</h2>
+
+<section class="band" id="xonalar"><div class="in"><h2>Mehmon ko‘cha tomonda, oila bog‘ tomonda</h2>
 <p class="sub">Mehmonxona kirish yonida, alohida. Yashash xonasi va oshxona janubga, terrasa va hovuzga ochiladi. Yotoqxonalar tepada.</p>
 <div class="plans"><div><h3>1-qavat, 192 m² va garaj</h3><svg id="p1"></svg></div><div><h3>2-qavat, 144 m² va ochiq terrasa</h3><svg id="p2"></svg></div></div>
 <p class="sub">Shimol tepada, ko‘cha ham shu tomonda. O‘lchamlar devor o‘qlari bo‘yicha; sof maydon biroz kichikroq chiqadi.</p></div></section>
+
+<section class="band land" id="chizmalar"><div class="in"><h2>Oltita chizma varag‘i, A3 formatda</h2><div class="row" id="tabs" role="group" aria-label="Varaqlar"></div><div class="scroll" id="sheet" tabindex="0"></div></div></section>
+
+<section class="band" id="smeta"><div class="in"><h2>Taxminan <span id="h2s"></span> kerak bo‘ladi</h2><p class="sub">Yer narxi, mebel va maishiy texnika kirmagan. Darajani va bandlarni o‘zgartirib ko‘ring.</p>
+<div class="cost"><div><fieldset><legend>Pardoz darajasi</legend><div class="lv" id="lvl"></div></fieldset><fieldset><legend><label for="rate">1 dollar, so‘m</label></legend><input id="rate" type="number" min="1000" step="10" value="12300" inputmode="numeric"></fieldset>
+<div class="sum"><p>Jami, 10 % zaxira bilan</p><strong id="usd"></strong><p id="som"></p><p id="band2"></p></div></div><div id="items"></div></div>
+<h3 style="margin-top:44px">Uy va garaj puli bosqichlarga qanday bo‘linadi</h3><div class="bars" id="stg"></div>
+<p class="src">Uyning 1 m² narxi e’lon qilingan oraliqlardan olingan: <a href="https://kalki.uz/uy-qurish-kalkulyator">kalki.uz</a> 3,5–6 mln so‘m, <a href="https://www.ustabor.uz/ru/blog/stroitelstvo-doma-v-tashkente-ceny-za-m-v-2026-godu">ustabor.uz</a> 400–600 $ va <a href="https://www.ustabor.uz/uz/blog/toshkentda-uy-qurish-narxi-2026-100-m-uy-qancha-turadi">150 m² uy uchun 70–100 ming $</a>. Quyosh paneli: <a href="https://zamin.uz/ru/uzbekistan/231119-skolko-stoit-ustanovka-solnechnykh-paneley-dlya-doma-v-uzbekistane.html">zamin.uz</a>, loyiha: <a href="https://neostyle.uz/services/architecture/">neostyle.uz</a>, kurs: <a href="https://uz.kursiv.media/2026-12-30/kurs-dollara-na-31-dekabrya/">Markaziy bank, 31.12.2026</a>. Komfort narxi, garaj, hovuz, devor, obodonlashtirish va bosqich ulushlari bizning taxminimiz; ularni pudratchi taklifi bilan tekshiring.</p></div></section>
 
 <section class="band land"><div class="in"><h2>Yerning yarmidan ko‘pi yashil qoladi</h2><div class="bars" id="bars"></div></div></section>
 
 <section class="band"><div class="in"><h2>To‘rtta asosiy material</h2><div class="mat" id="mat"></div>
 <p class="note">Bu eskiz maket, qurilish loyihasi emas. Poydevor, zilzilabardoshlik, qo‘shni chegarasidan masofa va kommunikatsiyalarni yer hujjati asosida litsenziyali loyihachi hisoblab beradi.</p></div></section>
 <script src="lib/three.min.js"></script><script src="lib/OrbitControls.js"></script>
-<script src="reja.js"></script><script src="maket.js"></script>
+<script src="reja.js"></script><script src="chizma.js"></script><script src="sahifa.js"></script><script src="maket.js"></script>
 </body></html>

@@ -17,7 +17,7 @@ function plan(svg, f) {
     for (const q of o) { seg(p, q[0]-q[1]/2, 'var(--ink)', w); if (/[wsG]/.test(q[4])) seg(q[0]-q[1]/2, q[0]+q[1]/2, 'var(--tealtx)', .12); p = q[0]+q[1]/2; }
     seg(p, L+w/2, 'var(--ink)', w);
   }
-  for (let i = 0; i <= 17; i++) { const z = STAIR.z1 + i*(STAIR.z2-STAIR.z1)/17; s += `<line x1="${STAIR.x1}" x2="${STAIR.x2}" y1="${z}" y2="${z}" stroke="var(--mute)" stroke-width=".04"/>`; }
+  for (let i = 0; i <= 20; i++) { const z = STAIR.z0 + i*(STAIR.z2-STAIR.z0)/20; if (f === 2 && z < STAIR.z1) continue; s += `<line x1="${STAIR.x1}" x2="${STAIR.x2}" y1="${z}" y2="${z}" stroke="var(--mute)" stroke-width=".04"/>`; }
   for (const r of ROOMS[f]) {
     const hall = /^Hol/.test(r[0]), x = hall ? (f === 1 ? -.02 : -3.1) : (r[1]+r[3])/2, y = hall ? (f === 1 ? -8 : -4) : (r[2]+r[4])/2;
     const words = r[0].length > 9 && r[3]-r[1] < 3.5 ? r[0].split(' ') : [hall ? 'Hol' : r[0]];
@@ -92,12 +92,12 @@ function walls(p, f, y0, H, cut) {
   for (const [x1,z1,x2,z2,t,ops] of WALLS[f]) {
     const h = z1 === z2, L = h ? x2-x1 : z2-z1, w = t === 'i' ? .15 : .3, m = t === 'i' ? 'inner' : f === 1 ? 'brick' : 'white';
     const b = (k, a, c, lo, hi, d = w, off = 0) => { hi = Math.min(hi, cut); if (hi <= lo) return; h ? p.box(k, x1+a, x1+c, y0+lo, y0+hi, z1-d/2+off, z1+d/2+off) : p.box(k, x1-d/2+off, x1+d/2+off, y0+lo, y0+hi, z1+a, z1+c); };
-    let s = t === 'i' ? 0 : -w/2;
+    const end = t === 'i' ? 0 : h ? w/2 : -w/2; let s = -end;
     for (const [at,ow,lo,hi,k] of ops) { const a = at-ow/2, c = at+ow/2; b(m, s, a, 0, H); b(m, a, c, 0, lo); b(m, a, c, hi, H); s = c;
       if (/[ws]/.test(k)) { b('glass', a, c, lo, hi, .03); const d = .12, e = .06; b('frame', a, c, lo, lo+e, d); b('frame', a, c, hi-e, hi, d); const n = Math.max(1, Math.round(ow/(k === 's' ? 1.6 : 1.1))); for (let i = 0; i <= n; i++) { const u = a + i*(ow-e)/n; b('frame', u, u+e, lo, hi, d); } if (k === 'w' && t !== 'i') b('stone', a-.08, c+.08, lo-.07, lo, .46); }
       if (k === 'd' && t !== 'i') { b('wood', a, c, 0, hi, .09); b('steel', c-.22, c-.17, .8, 1.3, .2); }
       if (k === 'G') { b('wood', a, c, 0, hi, .1); for (let i = 1; i < 5; i++) b('frame', a, c, i*.52-.02, i*.52+.02, .13); } }
-    b(m, s, L + (t === 'i' ? 0 : w/2), 0, H);
+    b(m, s, L + end, 0, H);
   }
 }
 const f1 = new Part(), f1c = new Part(), in1 = new Part(), f2 = new Part(), f2c = new Part(), sl = new Part(), in2 = new Part(), roof = new Part(), yard = new Part(), shade = new Part();
@@ -123,7 +123,7 @@ in1.box('wood',-1.4,1,F1+.7,F1+.77,-2.5,-1.4).box('wood',-.5,.1,F1,F1+.7,-2.1,-1
 in1.box('wood',3.9,5.5,F1+.68,F1+.75,-6.6,-5.9).box('wood',4,4.1,F1,F1+.7,-6.5,-6).box('wood',5.3,5.4,F1,F1+.7,-6.5,-6).box('wood',1.9,5.7,F1,F1+2,-7.85,-7.5); chair(in1,4.7,-5.5,F1,Math.PI,'teal');
 in1.box('line',3.8,5.8,F1,F1+.55,-11.75,-10.95).box('water',3.95,5.65,F1+.5,F1+.57,-11.6,-11.1).box('line',2.3,2.7,F1,F1+.42,-11.7,-11.1).box('wood',1.3,2,F1,F1+.8,-11.8,-11.3);
 in1.box('steel',2.3,3,F1,F1+1.1,-8.75,-8.15).box('line',3.2,3.9,F1,F1+.9,-8.75,-8.15).box('line',4.1,4.8,F1,F1+.9,-8.75,-8.15);
-for (let i = 0; i < 20; i++) { const y = F1+(i+1)*(F2-F1)/20, z = STAIR.z1+i*(STAIR.z2-STAIR.z1)/20; in1.box('oak',STAIR.x1,STAIR.x2,y-.07,y,z,z+.27); if (i % 2 === 0) in1.box('frame',STAIR.x1,STAIR.x1+.03,y,y+.9,z+.1,z+.13); }
+for (let i = 0; i < 20; i++) { const y = F1+(i+1)*(F2-F1)/20, z = STAIR.z0+i*(STAIR.z2-STAIR.z0)/20; in1.box('oak',STAIR.x1,STAIR.x2,y-.07,y,z,z+.27); if (i % 2 === 0) in1.box('frame',STAIR.x1,STAIR.x1+.03,y,y+.9,z+.1,z+.13); }
 
 /* --- 2-qavat plitasi, balkon, terrasa --- */
 const slab = (x1,x2,z1,z2) => sl.box('white',x1,x2,F1+H1,F2-.03,z1,z2);
@@ -146,7 +146,7 @@ in2.box('line',1.1,1.8,F2,F2+.55,-5.1,-3.3).box('wood',-.6,.3,F2,F2+.8,-5.15,-4.
 
 /* --- Tom --- */
 roof.box('white',-11,3,TOP+.06,TOP+.4,-12,2.9).box('wood',-10.95,2.95,TOP,TOP+.06,-11.95,2.85).box('dark',-10.6,2.6,TOP+.4,TOP+.43,-11.6,2.5);
-for (let i = 0; i < 5; i++) for (let j = 0; j < 2; j++) { roof.add(new T.BoxGeometry(1.7,.05,1.05),'solar',-8.6+i*1.8,TOP+.8,-5+j*2.2,0,.35); roof.box('steel',-8.7+i*1.8,-8.6+i*1.8,TOP+.43,TOP+.9,-5.4+j*2.2,-5.35+j*2.2); }
+for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++) { roof.add(new T.BoxGeometry(1.75,.05,1.15),'solar',-8.9+i*1.82,TOP+.8,-7+j*2.6,0,.3); roof.box('steel',-9+i*1.82,-8.95+i*1.82,TOP+.43,TOP+.92,-7.4+j*2.6,-7.35+j*2.6); }
 roof.box('steel',-.2,1,TOP+.43,TOP+1,-10,-9.2);
 /* Ko'cha tomondagi yog'och panjara va 2-qavat qoplamasi, ayvon ustunlari */
 f2.box('lattice',-3.9,-1.1,F2+.02,F2+2.95,-11.5,-11.47).box('wood',-4,-3.88,F2,TOP,-11.55,-11.15).box('wood',-1.12,-1,F2,TOP,-11.55,-11.15);
@@ -208,7 +208,7 @@ function tree(x, z, h, r, hue, fruit) { yard.cyl('wood',x,0,h*.62,z,.05+r*.06,.0
 const archa = (x, z, h) => { for (let i = 0; i < 26; i++) { const t = i/25, r = .55*Math.sin(Math.PI*(.18+t*.8)), a = i*2.4; leaf(blobs,x+Math.cos(a)*r*.45,.35+t*h,z+Math.sin(a)*r*.45,.14+r*.55,122+rr(-6,6),rr(28,36),rr(19,25),1.3); } };
 const bush = (x, z, s, h = 100, l = 30) => { for (let i = 0; i < 5; i++) leaf(blobs,x+rr(-.5,.5)*s,s*rr(.3,.6),z+rr(-.5,.5)*s,s*rr(.38,.55),h+rr(-8,8),42,l+rr(-4,6)); };
 const flowers = (x1,x2,z1,z2,n,cs) => { for (let i = 0; i < n; i++) { const x = rr(x1,x2), z = rr(z1,z2), y = rr(.22,.42); leaf(blobs,x,y*.45,z,rr(.11,.18),105,40,31,1.2); deco.push([x,y,z,rr(.055,.1),cs[rnd()*cs.length|0]]); } };
-tree(-12.3,-16.3,5.6,2.1,92); tree(-12.6,1.2,6,2.1,98); tree(3.2,-17.3,3.8,1.3,84); tree(13.3,8.4,4.4,1.4,90); tree(-7.3,-16.7,3.6,1.25,88);
+tree(-12.9,-16.6,4.8,1.7,92); tree(-13,2.4,5.2,1.7,98); tree(4.4,-17.9,3.1,.95,84); tree(13.3,8.4,4.4,1.4,90);
 const O = '#f59a23', G = '#c3182b', P = '#d6453d'; [[-12.6,14,O],[-8.9,14.2,G],[-5.2,13.9,O],[-1.5,14.1,P],[-12.3,17.8,G],[-8.6,17.9,P],[-4.9,17.7,G],[-1.2,18,O]].forEach(([x,z,c],i) => tree(x+rr(-.2,.2),z,3.2+rr(-.2,.5),1.25+rr(-.1,.15),82+i%3*9,c));
 for (const z of [-10,-7.9,-5.8]) archa(-13.6,z,4.2); for (const x of [13.7]) for (const z of [-18,-15.7,-13.4,-11.1]) archa(x,z,3.8); archa(-3.9,-18.8,2.6); archa(.9,-18.8,2.6);
 for (let x = -9.4; x < -3.9; x += .62) bush(x,-12.9,.55); for (let z = 5.6; z < 11; z += .6) bush(-13.9,z,.7,108,27); for (let x = -14; x < 14; x += .75) bush(x,19.3,.6,110,26);

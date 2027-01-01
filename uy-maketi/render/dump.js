@@ -1,0 +1,4 @@
+const {chromium}=require('playwright'),fs=require('fs'),S='/home/user/uy-ishlari/uy-maketi/';(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage();p.on('pageerror',e=>console.log('ERR',e.message));
+await p.route('**/maket.js',r=>r.fulfill({contentType:'text/javascript',body:fs.readFileSync('r/m.js','utf8')}));await p.goto('file://'+S+'index.html');await p.waitForTimeout(3000);
+const t=await p.evaluate(()=>{const o={};for(const k in REC.tex)o[k]=REC.tex[k].toDataURL('image/png');return o});for(const k in t)fs.writeFileSync('r/'+k+'.png',Buffer.from(t[k].split(',')[1],'base64'));
+const d=await p.evaluate(()=>{const {tex,...r}=REC;return JSON.stringify(r)});fs.writeFileSync('r/scene.json',d);const j=JSON.parse(d);console.log(d.length,j.prim.length,j.tree.length,j.bush.length,j.flowers.length,j.gr.length);await b.close()})()

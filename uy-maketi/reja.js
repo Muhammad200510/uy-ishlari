@@ -29,7 +29,8 @@ const WALLS = {
     [-1,-11,-1,-3,'i',[[.55,.85,0,2.1,'d'],[6.35,.8,0,2.1,'d']]],[-1,-5.3,2,-5.3,'i',[]],[-4,-3,2,-3,'i',[[1.2,.9,0,2.1,'d']]]
   ]
 };
-const STAIR = {x1:-2.2, x2:-1, z1:-9.9, z2:-5.3};
+// z1..z2 — plitadagi ochiqlik; z0 — birinchi pog'ona boshi (20 ta pog'ona, 17,5 × 25,7 sm)
+const STAIR = {x1:-2.2, x2:-1, z0:-10.43, z1:-9.9, z2:-5.3};
 // Yer balansi, m² (jami 1200)
 const LAND = [['Maysazor va gullar',457.5,'#6fa544'],['Uy va garaj',234,'#c79a62'],['Mevali bog‘ va tomorqa',192.5,'#3f7d3a'],
   ['Terrasa va hovuz',152,'#0b9aa6'],['Yo‘lak va hovli toshi',119,'#98a3a3'],['So‘ri va yozgi oshxona',45,'#8a5630']];
