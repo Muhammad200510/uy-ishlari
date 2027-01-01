@@ -295,14 +295,14 @@ for z in((-11.7,)): curtain(-9.3,z,.5); curtain(-5.2,z,.5)
 mat['art']=pbr('art',img='tile',m=.9,rough=.4)
 bx(-7.9,-5.6,1.6,2.9,-4.42,-4.39,'frame'); bx(-7.85,-5.65,1.65,2.85,-4.4,-4.375,'art')
 bx(-4.11,-4.08,1.5,2.9,-7.0+.2,-5.0,'wood'); bx(-4.125,-4.1,1.55,2.85,-6.75,-5.05,'art')
-for x in(-8.28,-5.67): inst(ball(mat['lamp']),V(x,4.62,-4.1),(.11,.11,.13))
+for z in(-2.53,.12): inst(ball(mat['lamp']),V(-4.33,4.5,z),(.11,.11,.13))
 curtain(-9.72,-3.7,.4,'z',3.96,6.9); curtain(-9.72,-.75,.4,'z',3.96,6.9); curtain(-4.95+.0,.68,.0,'x')
 bx(-10,2,6.9,6.94,-11,1,'inner')
 # ---------------- kamera
-cams={'bed':((-4.45,5.6,.5),(-8.6,4.75,-3.6),17),'garden':((7.4,1.9,13.6),(-3.2,2.9,-1),24),'street':((5.5,4.4,-35),(-.4,3.3,-12),27),'aerial':((21,21,31),(-.6,.4,-.4),33),'dusk':((-11.5,1.75,11.7),(-1.6,2.9,-.5),20),'living':((-2.2,2.05,-4.2),(-8.4,1.25,-.7),17),'guest':((-4.35,2.0,-4.95),(-8.0,1.15,-10.6),18)}
+cams={'bed':((-9.55,5.55,-4.1),(-4.9,4.7,-.55),17),'garden':((7.4,1.9,13.6),(-3.2,2.9,-1),24),'street':((5.5,4.4,-35),(-.4,3.3,-12),27),'aerial':((21,21,31),(-.6,.4,-.4),33),'dusk':((-11.5,1.75,11.7),(-1.6,2.9,-.5),20),'living':((-2.2,2.05,-4.2),(-8.4,1.25,-.7),17),'guest':((-4.35,2.0,-4.95),(-8.0,1.15,-10.6),18)}
 p,t,f=cams[VIEW]; cd=bpy.data.cameras.new('c'); cd.lens=f; cd.clip_start=.05; cd.clip_end=1000; co=bpy.data.objects.new('c',cd); co.location=V(*p); d=Vector(V(*t))-Vector(V(*p)); co.rotation_euler=d.to_track_quat('-Z','Y').to_euler(); col.objects.link(co); sc.camera=co
 if VIEW in('garden','street','dusk'): # vertikal chiziqlar tik qolsin
     e=d.copy(); tilt=math.atan2(e.z,math.hypot(e.x,e.y)); e.z=0; co.rotation_euler=e.to_track_quat('-Z','Y').to_euler(); cd.shift_y=math.tan(tilt)*f/36
 sc.render.engine='CYCLES'; cy=sc.cycles; cy.device='CPU'; cy.samples=SPP; cy.use_adaptive_sampling=True; cy.adaptive_threshold=.02; cy.use_denoising=True; cy.denoiser='OPENIMAGEDENOISE'; cy.max_bounces=8; cy.transparent_max_bounces=24; cy.diffuse_bounces=4; cy.sample_clamp_indirect=6; cy.caustics_reflective=False; cy.caustics_refractive=False
-sc.render.resolution_x=W; sc.render.resolution_y=W*9//16; sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Medium High Contrast'; sc.view_settings.exposure={'garden':.55,'street':.25,'aerial':.6,'dusk':1.3,'living':1.7,'guest':.3,'bed':1.7}[VIEW]
+sc.render.resolution_x=W; sc.render.resolution_y=W*9//16; sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Medium High Contrast'; sc.view_settings.exposure={'garden':.55,'street':.25,'aerial':.6,'dusk':1.3,'living':1.7,'guest':.3,'bed':1.2}[VIEW]
 sc.render.image_settings.file_format='PNG'; sc.render.filepath=OUT; bpy.ops.render.render(write_still=True)

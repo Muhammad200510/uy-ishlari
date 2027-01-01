@@ -121,7 +121,7 @@ in1.box('white',1,5.8,F1,F1+.88,-4.35,-3.75).box('stone',1,5.8,F1+.88,F1+.94,-4.
 in1.box('wood',-1.4,1,F1+.7,F1+.77,-2.5,-1.4).box('wood',-.5,.1,F1,F1+.7,-2.1,-1.8); for (const x of [-1,-.2,.6]) { chair(in1,x,-2.8,F1,0,'sand'); chair(in1,x,-1.1,F1,Math.PI,'sand'); }
 // kabinet, hammom, texnik xona, garaj
 in1.box('wood',3.9,5.5,F1+.68,F1+.75,-6.6,-5.9).box('wood',4,4.1,F1,F1+.7,-6.5,-6).box('wood',5.3,5.4,F1,F1+.7,-6.5,-6).box('wood',1.9,5.7,F1,F1+2,-7.85,-7.5); chair(in1,4.7,-5.5,F1,Math.PI,'teal');
-in1.box('line',3.8,5.8,F1,F1+.55,-11.75,-10.95).box('water',3.95,5.65,F1+.5,F1+.57,-11.6,-11.1).box('line',2.3,2.7,F1,F1+.42,-11.7,-11.1).box('wood',1.3,2,F1,F1+.8,-11.8,-11.3);
+in1.box('line',3.8,5.8,F1,F1+.55,-11.75,-10.95).box('water',3.95,5.65,F1+.5,F1+.57,-11.6,-11.1).box('line',2.3,2.7,F1,F1+.42,-11.7,-11.1).box('wood',2.95,3.6,F1,F1+.8,-11.8,-11.3);
 in1.box('steel',2.3,3,F1,F1+1.1,-8.75,-8.15).box('line',3.2,3.9,F1,F1+.9,-8.75,-8.15).box('line',4.1,4.8,F1,F1+.9,-8.75,-8.15);
 for (let i = 0; i < 20; i++) { const y = F1+(i+1)*(F2-F1)/20, z = STAIR.z0+i*(STAIR.z2-STAIR.z0)/20; in1.box('oak',STAIR.x1,STAIR.x2,y-.07,y,z,z+.27); if (i % 2 === 0) in1.box('frame',STAIR.x1,STAIR.x1+.03,y,y+.9,z+.1,z+.13); }
 
@@ -137,12 +137,12 @@ for (const [x,z] of [[2.8,-.5],[5.5,-.5],[5.5,-11.5],[11.4,-8.6],[6.8,-8.6]]) sl
 /* --- 2-qavat ichi --- */
 for (const [n,x1,z1,x2,z2] of ROOMS[2]) { const k = /Hammom/.test(n) ? 'floorT' : 'oak'; if (n === 'Hol') { in2.box(k,x1,STAIR.x1,F2-.03,F2,z1,z2).box(k,STAIR.x1,x2,F2-.03,F2,z1,STAIR.z1).box(k,STAIR.x1,x2,F2-.03,F2,STAIR.z2,z2); } else in2.box(k,x1,x2,F2-.03,F2,z1,z2); }
 in2.box('rail',STAIR.x1-.02,STAIR.x1+.02,F2,F2+.95,STAIR.z1,STAIR.z2).box('wood',STAIR.x1-.04,STAIR.x1+.04,F2+.95,F2+1,STAIR.z1,STAIR.z2);
-in2.box('cream',-9.2,-4.8,F2,F2+.025,-3.4,-.3); bed(in2,-7,-4.2,F2,1.9,'teal'); for (const x of [-8.5,-5.9]) in2.box('wood',x,x+.45,F2,F2+.45,-4.3,-3.9);
+in2.box('cream',-9.2,-4.8,F2,F2+.025,-2.8,.4); bed({box(m,a,b,c,d,e,f) { in2.box(m,-4.18-f,-4.18-e,c,d,a,b); return this; }},-1.2,0,F2,1.9,'teal'); for (const z of [-2.75,-.1]) in2.box('wood',-4.55,-4.1,F2,F2+.45,z,z+.45);
 bed(in2,-9.1,-10.7,F2,1.1,'blue'); bed(in2,-7.2,-10.7,F2,1.1,'red'); in2.box('wood',-5.9,-4.3,F2+.68,F2+.74,-10.8,-10.2).box('wood',-9.7,-8,F2,F2+1.9,-7.95,-7.6); chair(in2,-5.1,-9.8,F2,Math.PI);
 bed(in2,1,-2.7,F2,1.2,'sand'); in2.box('wood',-3.8,-3.2,F2+.68,F2+.74,-2,-.4).box('teal',-2.4,-.4,F2,F2+.025,-1.8,.2); chair(in2,-2.8,-1.2,F2,-Math.PI/2);
 in2.box('wood',-6.8,-4.2,F2,F2+2.1,-7.35,-6.8).box('wood',-6.85,-6.4,F2,F2+2.1,-6.8,-5);
 in2.box('line',-9.8,-8,F2,F2+.55,-7.3,-6.5).box('water',-9.65,-8.15,F2+.5,F2+.57,-7.15,-6.65).box('line',-9.7,-9.1,F2,F2+.42,-5.7,-5.3).box('wood',-7.6,-7.15,F2,F2+.8,-6.1,-5);
-in2.box('line',1.1,1.8,F2,F2+.55,-5.1,-3.3).box('wood',-.6,.3,F2,F2+.8,-5.15,-4.75).box('wood',-.85,-.5,F2,F2+2.1,-9.7,-5.6); sofa(in2,'teal',.2,1.6,-6.5,-5.6,F2,'s');
+in2.box('line',1.1,1.8,F2,F2+.55,-5.1,-3.3).box('wood',-.6,.3,F2,F2+.8,-3.5,-3.1).box('wood',-.85,-.5,F2,F2+2.1,-9.7,-5.6); sofa(in2,'teal',.2,1.6,-6.5,-5.6,F2,'s');
 
 /* --- Tom --- */
 roof.box('white',-11,3,TOP+.06,TOP+.4,-12,2.9).box('wood',-10.95,2.95,TOP,TOP+.06,-11.95,2.85).box('dark',-10.6,2.6,TOP+.4,TOP+.43,-11.6,2.5);
