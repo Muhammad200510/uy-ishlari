@@ -75,7 +75,7 @@ def engine(M, Y, dz, wr):
     for x in (-.41, -.14, .14, .41):
         for z in (-.008, .268): hq2.screw(M, T @ Vector((x, -.0245, z)), (0, -1, 0), .0075)
     lathe("oil_cap", (.0, ye + .235, zp - .002), (0, 0, 1), [(.020, 0), (.022, .004), (.022, .014), (.018, .017), (0, .017)], M["trim"], 24)
-    text("plenum_label", "4.0 QUAD-TURBO", .0145, Matrix.Translation((0, ye - .165, zp + .0004)) @ basis((1, 0, 0), (0, 0, 1)), M["label"], .0002)
+    text("plenum_label", "4.0 QUAD-TURBO", .0095, Matrix.Translation((0, ye - .165, zp + .0004)) @ basis((1, 0, 0), (0, 0, 1)), M["label"], .0002)
     P = smooth_path([(.20, wr + .10, .645 + d), (.10, wr + .16, .665 + d), (-.10, wr + .16, .665 + d), (-.20, wr + .10, .645 + d)], 8); tube("bay_loom", P, .0085, M["tape"], 10, 1)
     for x in (-.17, -.06, .06, .17):
         for y in (-.085, .085): hq2.screw(M, (x, wr - .04 + y, .6355 + d), (0, 0, 1), .0055, "ti")
