@@ -147,7 +147,7 @@ def spokes(c, a, R, h, n, m):
     bm = bmesh.new(); u = Vector((0, 1, 0)); v = a.cross(u); K = 5 if game() else 13
     X = [(-1, 0), (-.93, .0062), (-.76, .0092), (-.52, .0098), (-.38, .0066), (.38, .0066), (.52, .0098), (.76, .0092), (.93, .0062), (1, 0), (.80, -.026), (-.80, -.026)]
     for k in range(n):
-        t0 = math.tau * k / n
+        t0 = math.tau * (k + .5) / n                        # oraliq support ro'parasida: yozuv ko'rinadi
         for sg in (-1, 1):
             Q = np.array([(.050, 0, .36, .019), (.105, .02 * sg, .50, .013), (.165, .085 * sg * 7 / n, .68, .0105), (R, .205 * sg * 7 / n * .9, .84, .013)]); f = PchipInterpolator(Q[:, 0], Q[:, 1:]); G = []
             for r in np.linspace(.050, R, K):

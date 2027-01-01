@@ -134,12 +134,41 @@ def ratio0(o):
     return .50 if o["maxdim"] < .15 else 1
 
 
+AO = {}
+
+
+def ao_init(src):
+    """GX05: butun mashina bo'yicha nur daraxti (soya cho'qqi rangiga yoziladi)."""
+    from mathutils.bvhtree import BVHTree
+    V, F, n = [], [], 0
+    for o in src:
+        if "glass" in o["mat"]: continue
+        m = o.data; a = np.empty(len(m.vertices) * 3, np.float32); m.vertices.foreach_get("co", a); V += a.reshape(-1, 3).tolist(); F += [[i + n for i in p.vertices] for p in m.polygons]; n += len(m.vertices)
+    AO["t"] = BVHTree.FromPolygons(V, F); q = (np.arange(14) + .5) / 14; f = np.arange(14) * 2.39996; r = np.sqrt(q)
+    AO["d"] = np.c_[r * np.cos(f), r * np.sin(f), np.sqrt(1 - q)]
+
+
+def ao(me):
+    """Har cho'qqi uchun ochiqlik: 1 = ochiq, .45 = chuqur burchak."""
+    k = len(me.vertices); co = np.empty(k * 3, np.float32); me.vertices.foreach_get("co", co); co = co.reshape(-1, 3).astype(float); nn = np.empty(k * 3, np.float32); me.vertex_normals.foreach_get("vector", nn); nn = nn.reshape(-1, 3).astype(float)
+    h = np.where(np.abs(nn[:, 2:3]) < .9, [[0, 0, 1.]], [[1., 0, 0]]); u = np.cross(h, nn); u /= np.linalg.norm(u, axis=1)[:, None] + 1e-9; w = np.cross(nn, u); P = co + nn * .003; c = np.zeros(k); ray = AO["t"].ray_cast
+    for a, b, z in AO["d"]:
+        D = u * a + w * b + nn * z
+        for i, (p, d) in enumerate(zip(P.tolist(), D.tolist())):
+            x = ray(p, d, .30)[3]
+            if x is not None: c[i] += 1 - x / .30
+    return np.clip(1 - c / len(AO["d"]) * .85, .45, 1)
+
+
 def finish(me, o, shift, bone_inv=None):
+    A = ao(me) if AO and o["mat"] not in LIGHTS and "glass" not in o["mat"] and not o["mat"].startswith("ui_") else None
     me.transform(shift)
     c = me.color_attributes.new("Color 1", "BYTE_COLOR", "CORNER"); nl = len(me.loops); a = np.ones((nl, 4), np.float32)
     if o["mat"] in LIGHTS:
         vi = np.zeros(nl, int); me.loops.foreach_get("vertex_index", vi); co = np.zeros(len(me.vertices) * 3); me.vertices.foreach_get("co", co)
         x = co.reshape(-1, 3)[vi, 0]; a[:, 3] = np.where(x < 0, light_id(o, -1), light_id(o, 1)) / 255.
+    if A is not None:
+        vi = np.zeros(nl, int); me.loops.foreach_get("vertex_index", vi); a[:, :3] = A[vi][:, None]
     c.data.foreach_set("color_srgb", a.ravel())
     for n in ("UVMap 1", "UVMap 2"):
         u = me.uv_layers.new(name=n); b = np.zeros(nl * 2, np.float32); me.uv_layers["UVMap 0"].data.foreach_get("uv", b); u.data.foreach_set("uv", b)
@@ -166,6 +195,7 @@ def main(key, out):
     for o in src: o["mat"] = o.data.materials[0].name
     for o in src: o["maxdim"] = max(o.dimensions)
     for o in src: bpy.context.scene.collection.objects.unlink(o)       # depsgraph tez ishlashi uchun
+    if key == "gx05_apex": ao_init(src)
     T = textures(key, os.path.join(out, name)); used = sorted({o["mat"] for o in src})
     mats = {n: shader_material(bpy.data.materials[n], T, S) for n in used}
     D = Matrix.Translation((0, 0, DROP)); rf, rr = info["rR"]; Y = info["Y"]; F, R, wf, wr = P["F"], P["R"], P["wf"], P["wr"]

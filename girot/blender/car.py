@@ -5,7 +5,7 @@ from scipy.interpolate import LinearNDInterpolator, NearestNDInterpolator
 import shape
 from surf import *
 from prim import *
-import prim, hq, hq2, brand
+import prim, hq, hq2, hq3, brand
 
 GAP = .0028
 CY = (.02, .75, 1.)
@@ -66,7 +66,7 @@ def materials(key):
     M["tank"] = mat("copv", (.018, .020, .024), .1, .28, 1)
     M["orange"] = mat("hv_cable", (.85, .20, .01), 0, .45)
     M["batt"] = mat("battery", (.10, .11, .12), .7, .4)
-    if key == "gx05_apex": hq.materials(M); hq2.materials(M)
+    if key == "gx05_apex": hq.materials(M); hq2.materials(M); hq3.materials(M)
     return M
 
 
@@ -119,10 +119,11 @@ def build(key, level=4):
         a, _ = S.split(lambda v: f(v) + g_); _, b = S.split(lambda v: f(v) - g_)
         return a, b
 
-    def opening(S, f, depth, back, rim="black", kind="chassis"):
-        a, b = S.split(f)
+    def opening(S, f, depth, back, rim="black", kind="chassis", holes=()):
+        a, b = S.split(f); w = a.rim(depth)
+        for hx, hz, hr in holes: _, w = w.split(lambda v: np.hypot(np.abs(v[:, 0]) - hx, v[:, 2] - hz) - hr)
         with part(kind):
-            ob(a.rim(depth), "open_rim", rim, True)
+            ob(w, "open_rim", rim, True)
             if back: ob(a.offset(depth), "open_back", back)
         return a, b
 
@@ -138,6 +139,8 @@ def build(key, level=4):
     holes = [(s * x, y, .052) for s in (1, -1) for x, y in ((.42, wf + .42), (.20, wr - .24), (.38, wr - .24))] + [(s * .33, Y(-.30), .148) for s in (1, -1)]
     if C["thrust"]:
         for hx, hy, hr in holes: _, floor = floor.split(lambda v: np.hypot(v[:, 0] - hx, v[:, 1] - hy) - hr)
+    if big:                                                 # tag panelining cheti soplo ichiga kirib turardi
+        for hx in (.335, .52): _, floor = floor.split(lambda v: np.where(v[:, 1] < R + .40, np.hypot(np.abs(v[:, 0]) - hx, v[:, 2] - .455 - dz) - .086, 1.))
     with part("chassis", panel="floor"): closed(floor, "floor_panel", "carbon", .012)
     if big:
         for hx in (.335, .52): _, sill = sill.split(lambda v: np.where(v[:, 1] < R + .40, np.hypot(np.abs(v[:, 0]) - hx, v[:, 2] - .455 - dz) - .086, 1.))
@@ -148,7 +151,7 @@ def build(key, level=4):
             _, B = B.split(lambda v: np.where(v[:, 1] < R + .40, np.hypot(np.abs(v[:, 0]) - hx, v[:, 2] - hz) - hr, 1.))
     # orqa fasad: chuqur qora panel
     rz = [(-.1, .47 + dz), (.80, .47 + dz), (.865, .60 + dz), (.82, .735 + dz), (.60, .765 + dz), (-.1, .775 + dz)]
-    _, B = opening(B, front(rz, .012, -R - .5, -1), .055, "satin" if big else "black", "carbon", "bumper_r")
+    _, B = opening(B, front(rz, .012, -R - .5, -1), .055, "satin" if big else "black", "carbon", "bumper_r", [(.335, .455 + dz, .083), (.52, .455 + dz, .083), (.045, .425 + dz, .040), (.135, .425 + dz, .040)] if big else ())
     # oldingi havo kirishlari
     for q, d in (([(-.1, .185), (.36, .185), (.41, .235), (.34, .285), (-.1, .295)], .10), ([(.47, .195), (.70, .20), (.735, .30), (.69, .325), (.52, .275)], .09)):
         q = [(a, b + dz * .85) for a, b in q]
@@ -187,6 +190,7 @@ def build(key, level=4):
     a, B = opening(B, top(hl, .008, .32), .075 if big else .055, "black", "black", "headlight_l")
     with part("headlight_l"):
         ob(a.offset(.004), "headlight_glass", "glassl")
+        if big: hq3.frit("headlight_frit", a, M["black"], .005, .0046)
         drl, _ = a.offset(.030).split(top(tp([(.45, 2.045), (.62, 2.03), (.80, 1.86), (.885, 1.62), (.875, 1.60), (.785, 1.845), (.61, 2.012), (.45, 2.027)]), .0, .3))
         ob(drl, "headlight_drl", "cyan" if key != "gx1_street" else "white")
         if big:
@@ -292,7 +296,7 @@ def build(key, level=4):
                 o = tube("mirror_indicator", [m0 + Vector((s * q, .10 - .028 - .05 * abs(q - .02) , -.001)) for q in (.052, .070, .080)], .0032, M["amber"], 8); o["lid"] = "ind_f"
         with part(wn):
             ob(half(gl).offset(.003), "side_glass", "glass")
-            if big: hq.seal(half(gl), "side_glass_seal", M["seal"])
+            if big: hq.seal(half(gl), "side_glass_seal", M["seal"]); hq3.frit("side_glass_frit", half(gl), M["black"], .014, .0036)
         with part("chassis"):                               # eshik o'rni qirrasi
             ob(half(door).rim(.075, keep=lambda p: p[2] < .60 + dz), "door_aperture", "trim", True)
 
@@ -391,10 +395,10 @@ def build(key, level=4):
             for s in (1, -1):
                 for x in (.335, .52):
                     p = Vector((s * x, yr(x) + .125, .455 + dz - (.0 if big else .01)))
-                    nozzle("thruster_nozzle", p, (0, -1, 0), r, .19, M["tiblue"], M["core"])
+                    nozzle("thruster_nozzle", p, (0, -1, 0), r, .19, M["tiblue"], M["core"], 80 if big and level > 3 else 40)
                     lathe("thruster_ring", p + Vector((0, -.155, 0)), (0, -1, 0), [(r * 1.04, 0), (r * 1.14, .006), (r * 1.14, .03), (r * 1.02, .034)], M["ti"], 40, closed=True)
                     for a in np.arange(12) * math.pi / 6:
-                        box("thruster_petal", p + Vector((math.cos(a) * r * .80, -.10, math.sin(a) * r * .80)), (.010, .10, .004), M["ti"], .001, (0, -a + math.pi / 2, 0))
+                        box("thruster_petal", p + Vector((math.cos(a) * r * .80, -.075 if big else -.10, math.sin(a) * r * .80)), (.010, .066 if big else .10, .004), M["ti"], .001, (0, -a + math.pi / 2, 0))
     # qanot
     zt = surf_z(0, R + .1)
     if C["wing"] == "duck":
@@ -492,7 +496,8 @@ def build(key, level=4):
     }
     if big:
         hq2.lids(M, Y, dz, bonnet0, boot, hinge, zb2, part)
-        with part("chassis"): hq2.frunk(M, Y, dz); hq2.aero_screws(M, Y, dz, nose)
+        with part("chassis"): hq2.frunk(M, Y, dz); hq2.aero_screws(M, Y, dz, nose); hq3.cabin(M, Y, dz)
+        with part("engine"): hq3.engine(M, Y, dz, wr)
     return dict(key=key, C=C, P=P, Y=Y, hinge=hinge, M=M, rR=(rf, rr))
 
 
@@ -563,7 +568,7 @@ def wheels(M, P, C, rf, rr):
                 inner = [c + a * (xd - .045) + Vector((0, math.cos(t0 + t) * .135, math.sin(t0 + t) * .135)) for t in np.linspace(.42, -.42, 7)]
                 plate("brake_caliper", outer + inner, a * .092, M["caliper"], .008)
                 tt = c + a * (xd + .0485) + Vector((0, math.cos(t0) * .182, 0))
-                text("caliper_text", "G'IROT", .024, Matrix.Translation(tt) @ rot_basis((0, 0, 1 if (y < 0) == (s > 0) else -1), a), M["chrome"], .001)
+                text("caliper_text", "G'IROT", .0205 if C["P"] == "GX05" else .024, Matrix.Translation(tt) @ rot_basis((0, 0, 1 if (y < 0) == (s > 0) else -1), a), M["chrome"], .001)
             with part("chassis"):                           # osma
                 i = Vector((s * .40, y, r))
                 for dz_, dy in ((.10, .14), (.10, -.14), (-.10, .17), (-.10, -.17)):

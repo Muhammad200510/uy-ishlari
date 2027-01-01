@@ -44,7 +44,7 @@ def ui_centre():
     im = Image.new("RGB", (512, 660), (3, 7, 12)); d = ImageDraw.Draw(im); f = lambda s: ImageFont.truetype(FONT, s); C, W, G = (40, 200, 240), (225, 235, 240), (95, 115, 128)
     d.rounded_rectangle([22, 92, 490, 470], 16, fill=(10, 20, 28), outline=(30, 60, 74), width=2)
     for k, c in enumerate(((20, 90, 110), (28, 130, 160), C)):  # masofa halqalari
-        r = 150 - k * 26
+        r = 126 - k * 24
         for a0 in (235, 55): d.arc([256 - r * .8, 281 - r * 1.12, 256 + r * .8, 281 + r * 1.12], a0, a0 + 70, fill=c, width=6)
     d.rounded_rectangle([216, 196, 296, 366], 30, fill=(190, 198, 204)); d.rounded_rectangle([226, 238, 286, 318], 18, fill=(24, 30, 36))
     for x, t in ((78, "OLD"), (196, "ORQA"), (316, "CHAP"), (434, "O'NG")): d.text((x, 446), t, font=f(19), fill=G, anchor="mm")
@@ -314,7 +314,7 @@ def interior(M, Y, dz, logo, roofz):
     # --- ekranlar
     n = Vector((0, -math.cos(.12), math.sin(.12))); up = Vector((0, math.sin(.12), math.cos(.12))); c = Vector((-.36, Y(.515), .725 + dz))
     box("screen_driver_bezel", c, (.312, .014, .104), M["black"], .006, (-.12, 0, 0), 3); screen("screen_driver", c + n * .0074, .29, .085, (1, 0, 0), up, M["ui_driver"])
-    for i, t in enumerate(("480", "KM/H")): text("cluster_text", t, .040 - i * .025, Matrix.Translation(c + n * .0080 + up * (.004 - i * .025)) @ basis((1, 0, 0), n), M["letter"], .0003)
+    for i, t in enumerate(("480", "KM/H")): text("cluster_text", t, (.036, .010)[i], Matrix.Translation(c + n * .0080 + up * (.008, -.0125)[i]) @ basis((1, 0, 0), n), M["letter"], .0003)
     a = np.linspace(math.pi, 0, 19); arc = [(-.36 + .182 * math.cos(t) * (1 + .06 * abs(math.sin(2 * t))), .660 + dz + .142 * max(math.sin(t), 0) ** .50) for t in a]; bm = bmesh.new(); Q = []
     for (yy, k) in ((Y(.468), 1.0), (Y(.475), 1.035), (Y(.62), .98), (Y(.62), .93), (Y(.475), .96)): Q.append([bm.verts.new((-.36 + (x + .36) * k, yy, .660 + dz + (z - .660 - dz) * k)) for x, z in arc])
     for A, B in zip(Q, Q[1:] + Q[:1]):
